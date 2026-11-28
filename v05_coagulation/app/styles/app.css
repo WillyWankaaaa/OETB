@@ -97,6 +97,31 @@ body {
   margin-bottom: -2px;
 }
 
+/* ═════════════════════ BARRE COÛTS VIVANTS ═════════════════════ */
+.barre-couts {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 28px;
+  border-bottom: 1px solid var(--bord);
+  background: var(--carte);
+  font-size: 0.9em;
+}
+.barre-couts-label { color: var(--texte2); white-space: nowrap; }
+.barre-couts input[type="file"] { font: inherit; max-width: 260px; }
+.barre-couts button {
+  font: inherit;
+  padding: 4px 10px;
+  border: 1px solid var(--bord);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--texte2);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.barre-couts button:hover { color: var(--accent); border-color: var(--accent); }
+.barre-couts-message { color: var(--texte2); }
+
 /* ══════════════════ CONTENU ══════════════════ */
 .contenu { padding: 22px 28px 40px; max-width: 1180px; }
 

@@ -32,6 +32,13 @@
   <button role="tab" data-vue="etat" aria-selected="false">État &amp; archives</button>
 </nav>
 
+<div id="barre-couts" class="barre-couts">
+  <span class="barre-couts-label">Base de coûts vivants :</span>
+  <input id="input-pack" type="file" accept=".json,application/json" aria-label="Importer un pack de coûts JSON">
+  <button id="btn-reset-couts" type="button">Revenir à la base DEMO</button>
+  <span id="message-couts" class="barre-couts-message" role="status"></span>
+</div>
+
 <main id="contenu" class="contenu"></main>
 
 <footer class="pied">
@@ -44,6 +51,7 @@
 <script src="js/noyau/catalogue.js"></script>
 <script src="js/noyau/regles.js"></script>
 <script src="js/noyau/economie.js"></script>
+<script src="js/noyau/couts_vivants.js"></script>
 <script src="js/noyau/modele.js"></script>
 <script src="js/ui/vues.js"></script>
 <script src="data/donnees.js"></script>

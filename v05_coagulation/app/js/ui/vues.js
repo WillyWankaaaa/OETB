@@ -329,6 +329,31 @@
     }
     frag.appendChild(cObjets);
 
+    var baseCouts = OETB.CoutsVivants.etatBase();
+    var cVivants = carte('Base de coûts vivants (import local, hors ligne)');
+    cVivants.appendChild(el('p', 'note', 'Base active : ' + (modele.meta.base_couts ? modele.meta.base_couts.mode : 'CANONIQUE_DEMO') + '. Un pack importé remplace des prix unitaires DEMO dans cette session de navigateur uniquement ; la base canonique du dépôt n\'est jamais modifiée.'));
+    if (baseCouts.packs_appliques.length > 0) {
+      var lignesPacks = baseCouts.packs_appliques.map(function (pk) {
+        return [
+          pk.nom,
+          pk.schema,
+          pk.horodatage,
+          el('td', 'nombre', String(pk.nb_prix_appliques)),
+          el('td', 'nombre', String(pk.nb_quarantaine))
+        ];
+      });
+      cVivants.appendChild(table(['Pack appliqué', 'Schéma', 'Horodatage', 'Prix appliqués', 'Quarantaine'], lignesPacks));
+    } else {
+      cVivants.appendChild(el('p', null, 'Aucun pack importé : la base canonique DEMO est utilisée telle quelle.'));
+    }
+    if (baseCouts.historique.length > 0) {
+      var lignesHist = baseCouts.historique.map(function (h) {
+        return [h.date, h.type, typeof h.details === 'string' ? h.details : JSON.stringify(h.details)];
+      });
+      cVivants.appendChild(table(['Date', 'Événement', 'Détails'], lignesHist));
+    }
+    frag.appendChild(cVivants);
+
     return frag;
   }
 

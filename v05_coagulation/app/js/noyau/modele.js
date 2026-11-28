@@ -2,7 +2,7 @@
   'use strict';
   var OETB = global.OETB = global.OETB || {};
 
-  var VERSION_MOTEUR = '0.5.2-alpha';
+  var VERSION_MOTEUR = '0.5.3-alpha';
 
   function construire(entrees, donnees) {
     var d = donnees || (global.OETB && global.OETB.DONNEES) || {};
@@ -53,6 +53,10 @@
         nature: 'SIMULATION_DEMO',
         horodatage: new Date().toISOString(),
         decisions_respectees: ['D-002', 'D-003', 'D-004', 'D-013', 'D-015'],
+        base_couts: {
+          mode: (couts && couts.packs_appliques && couts.packs_appliques.length > 0) ? 'PACK_IMPORT' : 'CANONIQUE_DEMO',
+          packs: (couts && couts.packs_appliques) || []
+        },
         refs_convergence: ['EX-05', 'EX-06', 'EX-20', 'EX-21', 'A-13', 'N-007']
       },
       programme: programme,

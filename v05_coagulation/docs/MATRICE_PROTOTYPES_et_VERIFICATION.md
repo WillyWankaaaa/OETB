@@ -37,8 +37,8 @@ Défauts connus de ces prototypes (non réintroduits) : surfaces confondues (l'a
 | **Portes intérieures** | v0.1 | **Réintégrée en v0.5.2** (dérivée des espaces, séjour-hub exclu, heuristique tracée) | **FAIT** |
 | **Durée de montage (jours)** | v0.1 | **Réintégrée en v0.5.2** (`metres.indicateurs.duree_montage`, coefficients A_VÉRIFIER) | **FAIT** |
 | Coût direct multi-lignes | v0.3–v0.4 | `Economie.calculerCoutDirect` (PU fictifs d'archive tracés) | **Améliorée** (quantités dérivées, inconnu ≠ zéro) |
-| Base de coûts éditable + packs JSON | v0.3 | JSON canonique + `donnees.js` généré ; pas d'édition ni import | **À réintégrer** (import de packs de coûts horodatés, persistance locale offline) |
-| **Historique de provenance des prix** | v0.3 | `source_prix` par ligne, sans historique | **À réintégrer** (UPDATE_HISTORY horodaté par prix) |
+| Base de coûts éditable + packs JSON | v0.3 | JSON canonique + `donnees.js` généré ; **import de packs en v0.5.3** (`couts_vivants.js`, schéma natif + héritages v0.3/v0.4) | **FAIT** |
+| **Historique de provenance des prix** | v0.3 | `source_prix` par ligne ; **journal horodaté + packs_appliques en v0.5.3** (`PACK_IMPORT:<nom>` + `meta.base_couts`) | **FAIT** |
 | **Maintenance annuelle (EUR/an)** | v0.3 | **Absente** | **À réintégrer** (simulation DEMO séparée des cinq objets EX-20) |
 | **Overhead / aléas (coût complet partiel)** | v0.3–v0.4 | INCONNU (EX-20 : allocation non validée) | **Absente à dessein** — ne réintégrer qu'avec une méthode d'allocation validée |
 | Optimiseur coût / comparateur de variantes | v0.3–v0.4 | **Absente** | **À réintégrer plus tard** (tableau multi-axes, jamais un score global — D-003) |
@@ -54,12 +54,12 @@ Défauts connus de ces prototypes (non réintroduits) : surfaces confondues (l'a
 | Typologies (patio, ville, collectif…) et styles culturels | v0.1–v0.2 | **Absente** (une seule grille) | **À réintégrer plus tard** (v0.6+, générer ≥ 5 familles distinctes — GENERATEUR v0.2.3) |
 | Éco-index | v0.3 | **Absente à dessein** (D-015) | **Rejetée** |
 | Import/export de packs | v0.3–v0.4 | Export d'étude JSON uniquement (EX-12) | **Partiellement conservée** — l'import de packs de coûts est l'extension naturelle |
-| Persistance locale (localStorage) | v0.3 | Absente (sans état côté client) | **À réintégrer** (offline, sans base distante — D-002) |
+| Persistance locale (localStorage) | v0.3 | **Réintégrée en v0.5.3** pour les coûts vivants (clés `oetb-couts-vivants-*-v05`, dégradée en mémoire si indisponible) | **FAIT** |
 
 ## 4. Pistes de coagulation (vagues)
 
 1. **Vague A — métrés perdus : FAIT en v0.5.2.** Portes intérieures dérivées des espaces (une porte par espace fermé ; séjour-cuisine supposé hub ouvert — heuristique DEMO tracée), lots réseaux forfaitaires ELE/VEN/PLU (concentrés au noyau D-005), durée de montage estimée (`metres.indicateurs.duree_montage`, coefficients DEMO A_VÉRIFIER, base 2D). Nouveaux composants dans le catalogue (famille RESEAUX), prix sourcés `HYPOTHESE_DEMO_V051`. Zéro changement d'architecture : lignes de `deriverMetres` + entrées catalogue/coûts.
-2. **Vague B — coûts vivants** : import de packs de coûts JSON (schéma des packs v0.3/v0.4 réconcilié avec `couts_demo.json`), horodatage de provenance par prix, persistance localStorage. L'export d'étude EX-12 reste la seule sortie.
+2. **Vague B — coûts vivants : FAIT en v0.5.3.** Import local de packs de coûts JSON autour de la base canonique : schéma natif `oetb-pack-couts-v0.5` (`nom` + `prix_unitaires` {composant_id, valeur > 0, unite ∈ EUR/u, EUR/m2, EUR/lot}) ; packs héritage v0.3/v0.4 reconnus et **archivés, jamais appliqués** (D-013 ; eco_index archivé avec note J-001/D-015) ; clés dangereuses → rejet total (S-09) ; entrées invalides → quarantaine motivée ; chaque prix remplacé porte `source: 'PACK_IMPORT:<nom>'` + horodatage ; journal d'imports + persistance localStorage dégradée en mémoire (Node, D-002) ; `meta.base_couts` {mode, packs} exposée par le modèle. La base canonique `OETB.DONNEES.couts_demo` n'est jamais mutee ; l'export d'étude EX-12 reste la seule sortie. Module : `app/js/noyau/couts_vivants.js` ; exemple : `app/data/exemples/pack_couts_exemple_v05.json`.
 3. **Vague C — lecture du verdict** : regroupement des évaluations par cœur de règles (v0.4), « prochaine action utile » dérivée des remedies existants, mode débutant/avancé.
 4. **Vague D — espaces v0.2** : enrichir `affecterEspaces` (types wet/core/living/calm, patio), portes intérieures dérivées, métré cloisons par espace.
 5. **Vague E — multi-familles** : générer ≥ 5 familles distinctes pour FAMILLE 95 (compacte, linéaire, L, patio, ville), comparées en tableau multi-axes sans score global.

@@ -27,7 +27,10 @@
     etat.modele = null;
     etat.erreur = null;
     try {
-      etat.modele = OETB.Modele.construire(etat.entrees, OETB.DONNEES);
+      var donnees = Object.assign({}, OETB.DONNEES, {
+        couts_demo: OETB.CoutsVivants.coutsEffectifs(OETB.DONNEES.couts_demo)
+      });
+      etat.modele = OETB.Modele.construire(etat.entrees, donnees);
       OETB.Modele.validerModele(etat.modele);
     } catch (e) {
       etat.erreur = (e && e.message) || String(e);
@@ -231,10 +234,52 @@
     });
   }
 
+  /* ─────────────────── Coûts vivants (vague B) ─────────────────── */
+  function afficherMessageCouts(texte) {
+    document.getElementById('message-couts').textContent = texte;
+  }
+
+  function importerPack(fichier) {
+    var lecteur = new FileReader();
+    lecteur.onload = function () {
+      var pack = null;
+      try {
+        pack = JSON.parse(lecteur.result);
+      } catch (e) {
+        afficherMessageCouts('Import refusé : fichier JSON illisible (' + ((e && e.message) || String(e)) + ').');
+        return;
+      }
+      var resultat = OETB.CoutsVivants.importerEtAppliquer(pack, OETB.DONNEES.catalogue_demo, OETB.DONNEES.couts_demo);
+      if (!resultat.ok) {
+        afficherMessageCouts('Import refusé : ' + resultat.erreurs.join(' '));
+      } else if (resultat.mode === 'HERITAGE') {
+        afficherMessageCouts('Pack d\'héritage reconnu et archivé (' + resultat.heritage.length + ' valeurs, non appliquées) : ' + resultat.nom + '.');
+      } else {
+        afficherMessageCouts('Pack appliqué : ' + resultat.nom + ' — ' + resultat.appliques.length + ' prix remplacés' + (resultat.quarantaine.length > 0 ? ', ' + resultat.quarantaine.length + ' entrée(s) en quarantaine.' : '.'));
+      }
+      recalculer(etat.entrees);
+    };
+    lecteur.onerror = function () {
+      afficherMessageCouts('Import refusé : lecture du fichier impossible.');
+    };
+    lecteur.readAsText(fichier);
+  }
+
+  function reinitialiserCouts() {
+    OETB.CoutsVivants.reinitialiser();
+    afficherMessageCouts('Base de coûts réinitialisée : retour à la base canonique DEMO.');
+    recalculer(etat.entrees);
+  }
+
   function demarrer() {
     installerOnglets();
     document.getElementById('pied-version').textContent = 'v' + OETB.Modele.VERSION_MOTEUR;
     document.getElementById('btn-export').addEventListener('click', exporter);
+    document.getElementById('input-pack').addEventListener('change', function (ev) {
+      if (ev.target.files && ev.target.files.length > 0) { importerPack(ev.target.files[0]); }
+      ev.target.value = '';
+    });
+    document.getElementById('btn-reset-couts').addEventListener('click', reinitialiserCouts);
     recalculer(presetParDefaut());
   }
 

@@ -21,6 +21,15 @@ Règles additionnelles pour toute IA reprenant le travail :
 - La CI GitHub Actions (`.github/workflows/tests.yml`) exécute les 57 tests à chaque push/pull request.
 - Pour toute reprise de fonction : consulter la matrice de coagulation (même doc, §3–4) avant d'écrire du code ; réintégrer par le modèle de données commun, avec statuts et tests.
 
+## Mise à jour v0.5.3 — vague B : coûts vivants
+
+- **Import de packs de coûts JSON (V05-010, PROVISOIRE)** : module noyau `app/js/noyau/couts_vivants.js` (`OETB.CoutsVivants`), barre d'import persistante dans `app/index.html` (auditeurs enregistrés une seule fois — leçon A-18 ; rendu DOM sans innerHTML — A-17).
+- Schéma natif `oetb-pack-couts-v0.5` : `nom` + `prix_unitaires` [{composant_id, valeur > 0, unite ∈ EUR/u, EUR/m2, EUR/lot}] ; exemple livré dans `app/data/exemples/pack_couts_exemple_v05.json` (valeurs DEMO).
+- Schémas héritage v0.3/v0.4 reconnus et **archivés, jamais appliqués** (pas de correspondance honnête au catalogue — D-013 ; eco_index archivé avec note J-001/D-015).
+- Garde-fous testés : clés dangereuses → rejet total (S-09) ; entrées invalides → quarantaine motivée, entrées valides quand même appliquées ; **la base canonique `OETB.DONNEES.couts_demo` n'est jamais mutee** ; persistance `localStorage` dégradée en mémoire (Node, D-002).
+- Traçabilité : chaque prix remplacé porte `source: 'PACK_IMPORT:<nom>'` + horodatage ; le modèle expose `meta.base_couts` {mode, packs} ; historique d'imports affiché dans la vue Économie.
+- Tests : **68 cas** (9 nouveaux dans `tests/cas/couts_vivants.test.js`), tous réussis ; valeurs de référence FAMILLE 95 inchangées (utile 100,82 m², coût canonique DEMO 36 333,60 €).
+
 Le reste de ce fichier décrit la mission initiale, inchangée.
 
 ## Lecture initiale

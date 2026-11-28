@@ -22,6 +22,10 @@ Le noyau est déterministe, hors ligne, sans dépendance (D-002) ; les données 
 │ surfaces,    │ dérivés,      │ évaluations, │ DEMO, cinq   │
 │ espaces)     │ instances)    │ blocages)    │ objets EX-20)│
 ├──────────────┴───────────────┴──────────────┴──────────────┤
+│ Coûts vivants (js/noyau/couts_vivants.js, v0.5.3) — packs  │
+│  de coûts importés, quarantaine, héritages v0.3/v0.4       │
+│  archivés, historique, persistance locale                  │
+├──────────────┴───────────────┴──────────────┴──────────────┤
 │ Statuts (js/noyau/statuts.js) — vocabulaires v0.3 partagés │
 ├────────────────────────────────────────────────────────────┤
 │ Données canoniques JSON (app/data/) + wrapper généré       │
@@ -37,8 +41,9 @@ Chaque couche ne connaît que les objets renvoyés par les couches inférieures 
 3. `Geometrie.affecterEspaces()` : affectation déterministe (heuristique DEMO) ; cellule ≠ pièce (D-004).
 4. `Catalogue.deriverMetres()` : quantités par composant, toutes référencées à `geometrie.version`.
 5. `Regles.evaluerPack()` : évaluations SATISFAIT/NON_SATISFAIT/INCONNU/NON_APPLICABLE (EX-02) ; règle dure en INCONNU/NON_SATISFAIT → blocage constructif (EX-11) ; mode EXPLORATION ; pas de score global (D-003).
-6. `Economie.assembler()` : coût direct = Σ métrés × prix DEMO ; cinq objets EX-20 ; inconnus exclus des totaux et listés (EX-21, J-003).
-7. `Modele.construire()` : assemble tout, avec `meta` (nature, décisions respectées) et `validation_constructive.disponible = false` (D-013, EX-12).
+6. `CoutsVivants.coutsEffectifs()` (v0.5.3) : la base de coûts passée à l'économie est la base canonique DEMO ou la base effective enrichie par les packs importés (`prix_unitaires_demo` remplacés, `source: 'PACK_IMPORT:<nom>'`, `packs_appliques`) ; la base canonique n'est jamais mutee (V05-010).
+7. `Economie.assembler()` : coût direct = Σ métrés × prix DEMO ; cinq objets EX-20 ; inconnus exclus des totaux et listés (EX-21, J-003).
+8. `Modele.construire()` : assemble tout, avec `meta` (nature, décisions respectées, `base_couts` {mode, packs}) et `validation_constructive.disponible = false` (D-013, EX-12).
 
 ## 4. Découpage géométrique (convention V05-003, DEMO)
 

@@ -1,6 +1,6 @@
 # On est tout bien — ÉTAT_ACTUEL
 
-- **Version :** v0.5.2 — Coagulation (restauration des archives, vérification indépendante, CI, vague A de coagulation).
+- **Version :** v0.5.3 — Coagulation (restauration des archives, vérification indépendante, CI, vague A : métrés perdus, vague B : coûts vivants).
 - **Date :** branche `vibe/v0.5-coagulation-9afb9c`, après restauration des archives et corrections de la vérification indépendante.
 - **Statut :** noyau géométrique + modèle de données commun + interface web + tests automatiques + intégrité d'archives vérifiée + CI GitHub Actions. Aucune validation constructive. Aucun domaine série. Rien n'est déclarable constructible (D-013).
 - **Prochaine IA :** lire AGENTS.md, ce fichier, puis MASTER_SPEC_ON_EST_TOUT_BIEN_v0.3.md. Ne pas modifier les archives racine.
@@ -30,14 +30,16 @@ v05_coagulation/
     catalogue.js                  métrés dérivés de la géométrie (instances)
     regles.js                     moteur d'évaluation (packs, INCONNU, blocages durs EX-11)
     economie.js                   coût direct DEMO + cinq objets EX-20 (inconnu ≠ zéro EX-21)
+    couts_vivants.js              import de packs de coûts JSON (schéma natif + héritages v0.3/v0.4), quarantaine, historique, persistance locale
     modele.js                     assembleur du modèle commun + validation de cohérence
   app/js/ui/vues.js               vues (DOM construit, pas d'innerHTML sur données dynamiques)
   app/js/app.js                   contrôleur, onglets, plans canvas, export d'étude (EX-12)
   app/data/*.json                 données canoniques (trame, FAMILLE 95, catalogue, pack de règles, coûts)
+  app/data/exemples/              pack de coûts d'exemple (schéma natif v0.5, valeurs DEMO)
   app/data/donnees.js             wrapper généré (outils/sync_donnees.mjs) pour usage double-clic
-  tests/lanceur.mjs               lanceur Node (59 cas + synchronisation JSON)
+  tests/lanceur.mjs               lanceur Node (68 cas + synchronisation JSON)
   tests/index.html                mêmes tests dans le navigateur (intégrité d'archives : Node uniquement)
-  tests/cas/*.test.js             géométrie, modèle, catalogue, règles, économie, convergence, statuts, données, archives
+  tests/cas/*.test.js             géométrie, modèle, catalogue, règles, économie, convergence, statuts, données, archives, coûts vivants
   docs/ARCHITECTURE_v0.5.md       architecture et correspondance corpus ↔ code
   docs/MATRICE_PROTOTYPES_et_VERIFICATION.md  matrice prototypes → v0.5.1 + vérification indépendante + pistes de coagulation
   outils/sync_donnees.mjs         régénération de donnees.js depuis les JSON
@@ -59,11 +61,11 @@ v05_coagulation/
 
 ## 2. État des tests
 
-Commande : `node v05_coagulation/tests/lanceur.mjs` → **59 cas, 59 réussis, 0 échec, synchronisation JSON OK** (exécuté sur la livraison v0.5.2). Mêmes tests dans le navigateur : `v05_coagulation/tests/index.html` (le test d'intégrité des archives, qui lit le système de fichiers, ne s'exécute qu'en Node).
+Commande : `node v05_coagulation/tests/lanceur.mjs` → **68 cas, 68 réussis, 0 échec, synchronisation JSON OK** (exécuté sur la livraison v0.5.3). Mêmes tests dans le navigateur : `v05_coagulation/tests/index.html` (le test d'intégrité des archives, qui lit le système de fichiers, ne s'exécute qu'en Node).
 
 Intégration continue : `.github/workflows/tests.yml` exécute le lanceur sur chaque push et pull request (Node 22, sans dépendance).
 
-Couverture : trame (D-004, A-10), géométrie (bornes, multiples de M, déterminisme, six surfaces avec convention utile v0.5.1, EX-06), espaces (FAMILLE 95 : 3 chambres), catalogue (maturités EX-03, métrés dérivés, cloisons en paroi, **vague A : portes intérieures dérivées des espaces, lots réseaux, durée de montage DEMO**), règles (preset, INCONNU, blocages, EX-10, traçabilité de granularité), économie (référence 36 333,60 EUR DEMO, inconnu ≠ zéro, cohérence d'unités, sensibilité à la géométrie), convergence (A-13, J-003, D-003/D-015, EX-12), statuts (vocabulaires v0.3), **archives (34 SHA-256 vs inventaire, prototypes présents)**.
+Couverture : trame (D-004, A-10), géométrie (bornes, multiples de M, déterminisme, six surfaces avec convention utile v0.5.1, EX-06), espaces (FAMILLE 95 : 3 chambres), catalogue (maturités EX-03, métrés dérivés, cloisons en paroi, **vague A : portes intérieures dérivées des espaces, lots réseaux, durée de montage DEMO**), règles (preset, INCONNU, blocages, EX-10, traçabilité de granularité), économie (référence 36 333,60 EUR DEMO, inconnu ≠ zéro, cohérence d'unités, sensibilité à la géométrie), convergence (A-13, J-003, D-003/D-015, EX-12), statuts (vocabulaires v0.3), **archives (34 SHA-256 vs inventaire, prototypes présents)**, **coûts vivants (vague B : packs natifs, quarantaine, rejet S-09, héritage archivé non appliqué, historique, réinitialisation, base canonique jamais mutee, meta.base_couts)**.
 
 Limites des tests : aucun test de navigateur automatisé (rendu canvas vérifié par test de fumée minimal hors dépôt) ; aucune validation physique, réglementaire ou économique réelle — par conception (EX-09, jalons G2/G3 non engagés).
 
@@ -79,16 +81,17 @@ Limites des tests : aucun test de navigateur automatisé (rendu canvas vérifié
 - **V05-007 (PROVISOIRE, v0.5.1) :** cohérence d'unités des coûts : un prix EUR/m² s'applique à la surface dérivée, un prix EUR/u à la quantité d'unités ; jamais un mélange.
 - **V05-008 (PROVISOIRE, v0.5.1) :** les archives restaurées sont vérifiées automatiquement (SHA-256 contre l'inventaire) à chaque exécution des tests ; les prototypes restent des archives de référence, jamais un code à copier.
 - **V05-009 (PROVISOIRE, v0.5.2 — vague A) :** réintégration des métrés perdus du prototype v0.1 : portes intérieures dérivées des espaces (une porte par espace fermé ; séjour-cuisine supposé ouvert sur la circulation — heuristique DEMO), lots réseaux forfaitaires (électricité, ventilation, plomberie, concentrés au noyau D-005) et durée de montage estimée (coefficients DEMO A_VÉRIFIER, base 2D). Les prix des nouveaux composants portent la source `HYPOTHESE_DEMO_V051` (jamais ARCHIVE à tort).
+- **V05-010 (PROVISOIRE, v0.5.3 — vague B) :** coûts vivants : import local de packs JSON (schéma natif `oetb-pack-couts-v0.5` : `nom` + `prix_unitaires` {composant_id, valeur > 0, unite ∈ EUR/u, EUR/m2, EUR/lot}) ; schémas héritage `habitat-vivant-cost-pack-v0.3` et `habitat-clair-cost-pack-v0.4` reconnus et **archivés, jamais appliqués** (pas de correspondance honnête au catalogue — D-013 ; eco_index archivé avec note J-001/D-015) ; clés dangereuses (`__proto__`, `constructor`, `prototype`) → rejet total (S-09) ; entrées invalides → quarantaine motivée, entrées valides quand même appliquées ; chaque prix remplacé porte `source: 'PACK_IMPORT:<nom>'` + horodatage ; historique d'import journalisé ; persistance `localStorage` dégradée en mémoire si indisponible (Node, D-002) ; **la base canonique `OETB.DONNEES.couts_demo` n'est jamais mutee** — `appliquer()` travaille sur copie profonde et `coutsEffectifs()` choisit la base. Un pack appliqué reste local au navigateur (aucune écriture au dépôt).
 
 Aucune de ces décisions ne prétend remplacer une décision D historique ; toutes sont réversibles et documentées.
 
 ## 4. Prochaines étapes (priorisées)
 
-1. **~~Restaurer les archives manquantes~~ — FAIT en v0.5.1** (34/34 SHA-256 vérifiés, tests automatiques) ; **~~vague A de coagulation~~ — FAIT en v0.5.2** (portes intérieures, lots réseaux, durée de montage). Prochaine action de ce fil : **vague B — coûts vivants** (import de packs de coûts horodatés, persistance locale), documentée dans `v05_coagulation/docs/MATRICE_PROTOTYPES_et_VERIFICATION.md` §4.
+1. **~~Restaurer les archives manquantes~~ — FAIT en v0.5.1** (34/34 SHA-256 vérifiés, tests automatiques) ; **~~vague A de coagulation~~ — FAIT en v0.5.2** (portes intérieures, lots réseaux, durée de montage) ; **~~vague B — coûts vivants~~ — FAIT en v0.5.3** (import de packs JSON, héritages archivés, historique, persistance locale). Prochaine action de ce fil : **géométrie v2** (ouvertures positionnées, variété de travées, extension) ou **import contrôlé de packs de règles** (EX-14, extension de la quarantaine déjà en place pour les coûts).
 2. **Géométrie v2** : ouvertures positionnées, variété de travées par façade, extension (FAMILLE 95 : extension explicitement au programme), au moins cinq familles de plans distinctes avec comparaison.
 3. **Interfaces comme objets de données** (EX-08) reliés aux composants : géométrie, efforts, fixations, jeux, contrôles — au moins une interface documentée bout en bout.
-4. **Import contrôlé** de packs de règles/coûts (EX-14) : validation de schéma, unités, bornes, rejet de clés dangereuses, quarantaine (S-09).
-5. **Historique et sauvegarde locale** versionnée avec annuler/refaire (EX-13/15) — sans répéter les défauts A-17/A-18 des prototypes.
+4. **Import contrôlé** de packs de règles (EX-14) : validation de schéma, unités, bornes, rejet de clés dangereuses, quarantaine (S-09) — **le volet coûts est FAIT en v0.5.3** (module `couts_vivants.js`) ; reste le volet règles.
+5. **Historique et sauvegarde locale** versionnée avec annuler/refaire (EX-13/15) — sans répéter les défauts A-17/A-18 des prototypes (**le journal d'imports de coûts et sa persistance locale sont FAIT en v0.5.3** ; reste annuler/refaire).
 6. **Variantes et comparaison multi-objectifs** sans score global (N-009, EX-17) : non-dominées, inconnus séparés.
 7. À chaque étape : tests d'abord, mise à jour de ETAT_ACTUEL.md et du registre, pull request limitée et réversible.
 
