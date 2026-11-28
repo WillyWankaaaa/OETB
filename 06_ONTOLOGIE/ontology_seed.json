@@ -1,0 +1,75 @@
+{
+  "schema_version": "0.1",
+  "entities": [
+    {
+      "id": "PATTERN_COURTYARD",
+      "type": "spatial_pattern",
+      "label_fr": "Cour / patio",
+      "functions": [
+        "LIGHT",
+        "PRIVACY",
+        "OUTDOOR_ROOM",
+        "SOCIAL_CENTER",
+        "VENTILATION_POTENTIAL"
+      ],
+      "organs": [
+        "POUMONS",
+        "PERCEPTION",
+        "USAGE"
+      ],
+      "evidence_status": "P1",
+      "note": "Fonctions exactes dépendent de géométrie, climat et variante culturelle."
+    },
+    {
+      "id": "PATTERN_FILTERED_SCREEN",
+      "type": "envelope_pattern",
+      "label_fr": "Écran ajouré / filtrant",
+      "functions": [
+        "PRIVACY",
+        "SOLAR_CONTROL",
+        "LIGHT_FILTERING",
+        "VENTILATION_POTENTIAL"
+      ],
+      "organs": [
+        "PEAU",
+        "POUMONS",
+        "PERCEPTION"
+      ],
+      "evidence_status": "P1"
+    },
+    {
+      "id": "PATTERN_TRANSITION_GALLERY",
+      "type": "spatial_pattern",
+      "label_fr": "Galerie de transition intérieur/extérieur",
+      "functions": [
+        "THRESHOLD",
+        "CIRCULATION",
+        "WEATHER_BUFFER",
+        "GARDEN_RELATION"
+      ],
+      "organs": [
+        "PEAU",
+        "USAGE",
+        "PERCEPTION"
+      ],
+      "evidence_status": "P1"
+    },
+    {
+      "id": "PATTERN_TRELLIS",
+      "type": "landscape_pattern",
+      "label_fr": "Treille / pergola végétalisée",
+      "functions": [
+        "SUMMER_SHADE",
+        "VEGETATION",
+        "FOOD_POTENTIAL",
+        "THRESHOLD"
+      ],
+      "organs": [
+        "THERMOREGULATION",
+        "VIVANT",
+        "PERCEPTION"
+      ],
+      "evidence_status": "P1"
+    }
+  ]
+}
