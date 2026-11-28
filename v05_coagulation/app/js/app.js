@@ -6,7 +6,8 @@
     vue: 'programme',
     entrees: null,
     modele: null,
-    erreur: null
+    erreur: null,
+    modeAvance: false
   };
 
   function presetParDefaut() {
@@ -64,7 +65,7 @@
       programme: function () { return OETB.Vues.vueProgramme(etat.modele, recalculer); },
       geometrie: function () { return OETB.Vues.vueGeometrie(etat.modele, dessinerPlan); },
       composants: function () { return OETB.Vues.vueComposants(etat.modele); },
-      regles: function () { return OETB.Vues.vueRegles(etat.modele); },
+      regles: function () { return OETB.Vues.vueRegles(etat.modele, etat.modeAvance); },
       economie: function () { return OETB.Vues.vueEconomie(etat.modele); },
       etat: function () { return OETB.Vues.vueEtat(etat.modele); }
     };
@@ -271,10 +272,17 @@
     recalculer(etat.entrees);
   }
 
+  function basculerModeAvance() {
+    etat.modeAvance = !etat.modeAvance;
+    document.getElementById('btn-mode').textContent = etat.modeAvance ? 'Mode simple' : 'Mode avancé';
+    rendre();
+  }
+
   function demarrer() {
     installerOnglets();
     document.getElementById('pied-version').textContent = 'v' + OETB.Modele.VERSION_MOTEUR;
     document.getElementById('btn-export').addEventListener('click', exporter);
+    document.getElementById('btn-mode').addEventListener('click', basculerModeAvance);
     document.getElementById('input-pack').addEventListener('change', function (ev) {
       if (ev.target.files && ev.target.files.length > 0) { importerPack(ev.target.files[0]); }
       ev.target.value = '';

@@ -243,7 +243,7 @@
   }
 
   /* ─────────── Vue Règles ─────────── */
-  function vueRegles(modele) {
+  function vueRegles(modele, modeAvance) {
     var frag = document.createDocumentFragment();
     var v = modele.regles.verdict;
 
@@ -264,22 +264,42 @@
     }
     frag.appendChild(cVerdict);
 
-    var cEval = carte('Évaluations — pack ' + modele.regles.pack_id + ' v' + modele.regles.version);
-    var lignes = modele.regles.evaluations.map(function (e) {
-      var res = el('td');
-      res.appendChild(badge(e.resultat));
-      return [
-        e.regle_id,
-        e.severite,
-        res,
-        el('td', 'nombre', e.valeur_evaluee === null ? '—' : fmt(e.valeur_evaluee)),
-        e.cause || e.message || '',
-        (e.remedies || []).join(' · ')
-      ];
+    var action = OETB.Regles.prochaineActionUtile(modele.regles);
+    var cAction = carte('Prochaine action utile (dérivée des remèdes, héritage v0.4)');
+    var ligneAction = el('p', null, '[' + action.priorite + '] ' + action.action + (action.regle_id ? ' — règle : ' + action.regle_id + '.' : ''));
+    cAction.appendChild(ligneAction);
+    cAction.appendChild(el('p', 'note', action.note));
+    cAction.appendChild(el('p', 'note', 'Déduite des remèdes déjà déclarés par le pack de règles : aucune validation nouvelle n\'est inventée, aucun score n\'est produit (D-003).'));
+    frag.appendChild(cAction);
+
+    var cCoeurs = carte('Contrôles par cœur (regroupement v0.4)');
+    var cœurs = OETB.Regles.grouperParCoeur(modele.regles.evaluations);
+    var lignesCoeurs = cœurs.map(function (c) {
+      var noms = c.evaluations.map(function (e) { return e.regle_id; }).join(', ');
+      return [c.libelle_fr, badge(c.statut_coeur), c.synthese, noms];
     });
-    cEval.appendChild(table(['Règle', 'Sévérité', 'Résultat', 'Valeur', 'Message / cause', 'Remèdes'], lignes));
-    cEval.appendChild(el('p', 'note', 'Nature de chaque évaluation : ' + modele.regles.nature + '. Un SATISFAIT est un résultat interne de simulation dans le périmètre affiché, pas une conformité (EX-24, D-013).'));
-    frag.appendChild(cEval);
+    cCoeurs.appendChild(table(['Cœur', 'Statut du cœur', 'Synthèse', 'Règles du cœur'], lignesCoeurs));
+    cCoeurs.appendChild(el('p', 'note', 'Le statut d\'un cœur est le pire statut de ses règles (NON_SATISFAIT > INCONNU > SATISFAIT) ; c\'un résumé de lecture, jamais un score global (D-003).'));
+    frag.appendChild(cCoeurs);
+
+    if (modeAvance) {
+      var cEval = carte('Évaluations détaillées — pack ' + modele.regles.pack_id + ' v' + modele.regles.version);
+      var lignes = modele.regles.evaluations.map(function (e) {
+        var res = el('td');
+        res.appendChild(badge(e.resultat));
+        return [
+          e.regle_id,
+          e.severite,
+          res,
+          el('td', 'nombre', e.valeur_evaluee === null ? '—' : fmt(e.valeur_evaluee)),
+          e.cause || e.message || '',
+          (e.remedies || []).join(' · ')
+        ];
+      });
+      cEval.appendChild(table(['Règle', 'Sévérité', 'Résultat', 'Valeur', 'Message / cause', 'Remèdes'], lignes));
+      cEval.appendChild(el('p', 'note', 'Nature de chaque évaluation : ' + modele.regles.nature + '. Un SATISFAIT est un résultat interne de simulation dans le périmètre affiché, pas une conformité (EX-24, D-013).'));
+      frag.appendChild(cEval);
+    }
 
     return frag;
   }

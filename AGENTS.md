@@ -21,6 +21,13 @@ Règles additionnelles pour toute IA reprenant le travail :
 - La CI GitHub Actions (`.github/workflows/tests.yml`) exécute les 57 tests à chaque push/pull request.
 - Pour toute reprise de fonction : consulter la matrice de coagulation (même doc, §3–4) avant d'écrire du code ; réintégrer par le modèle de données commun, avec statuts et tests.
 
+## Mise à jour v0.5.4 — vague C : lecture du verdict
+
+- **Regroupement par cœurs (V05-011, PROVISOIRE)** : `Regles.grouperParCoeur(evaluations)` — préfixes de règles (PROG-/TRAME-/SEC-/REG-/MAINT-/ECO-) → six cœurs (programme d'usage, trame D-004, sécurité incendie, réglementaire, maintenance, économie) ; préfixe inconnu → « non classé », jamais perdu. Statut d'un cœur = pire statut de ses règles : résumé de lecture, **jamais un score global** (D-003).
+- **« Prochaine action utile »** : `Regles.prochaineActionUtile(evaluation)` — dérivée uniquement des remèdes déjà déclarés par le pack : blocage dur → remède du blocage (jamais de contournement, EX-11/N-002) ; sinon INCONNU → donnée à réunir (EX-02) ; sinon NON_SATISFAIT → remède interne ; sinon → figer la variante et lancer les études externes (D-013 : jamais un feu vert constructif).
+- **UI** : la vue Règles montre toujours verdict + prochaine action + cœurs ; le tableau détaillé passe derrière le bouton **« Mode avancé »** (élément persistant de l'en-tête, auditeur enregistré une seule fois — A-18).
+- Tests : **76 cas** (8 nouveaux dans `tests/cas/verdict_lecture.test.js`), tous réussis ; valeurs de référence FAMILLE 95 inchangées.
+
 ## Mise à jour v0.5.3 — vague B : coûts vivants
 
 - **Import de packs de coûts JSON (V05-010, PROVISOIRE)** : module noyau `app/js/noyau/couts_vivants.js` (`OETB.CoutsVivants`), barre d'import persistante dans `app/index.html` (auditeurs enregistrés une seule fois — leçon A-18 ; rendu DOM sans innerHTML — A-17).

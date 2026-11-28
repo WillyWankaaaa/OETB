@@ -123,9 +123,137 @@
     };
   }
 
+  /* ── Vague C (v0.5.4) — lecture du verdict (héritage v0.4, D-003/D-013) ──
+     Regroupement des évaluations par cœurs et « prochaine action utile »
+     dérivée des remèdes existants : aucune validation n'est inventée,
+     aucun score global n'est produit. */
+
+  var COEURS = [
+    { cle: 'programme', libelle_fr: 'Programme d\'usage' },
+    { cle: 'trame', libelle_fr: 'Trame (D-004)' },
+    { cle: 'securite', libelle_fr: 'Sécurité incendie' },
+    { cle: 'reglementaire', libelle_fr: 'Réglementaire' },
+    { cle: 'maintenance', libelle_fr: 'Maintenance' },
+    { cle: 'economie', libelle_fr: 'Économie' },
+    { cle: 'non_classe', libelle_fr: 'Non classé' }
+  ];
+
+  var PREFIXES_COEUR = {
+    'PROG-': 'programme',
+    'TRAME-': 'trame',
+    'SEC-': 'securite',
+    'REG-': 'reglementaire',
+    'MAINT-': 'maintenance',
+    'ECO-': 'economie'
+  };
+
+  function coeurDeRegle(regleId) {
+    var id = String(regleId || '');
+    for (var prefixe in PREFIXES_COEUR) {
+      if (id.indexOf(prefixe) === 0) { return PREFIXES_COEUR[prefixe]; }
+    }
+    return 'non_classe';
+  }
+
+  function libelleCoeur(cle) {
+    for (var i = 0; i < COEURS.length; i++) {
+      if (COEURS[i].cle === cle) { return COEURS[i].libelle_fr; }
+    }
+    return cle;
+  }
+
+  function grouperParCoeur(evaluations) {
+    var groupes = [];
+    var index = {};
+    var evals = evaluations || [];
+    for (var i = 0; i < evals.length; i++) {
+      var cle = coeurDeRegle(evals[i].regle_id);
+      if (index[cle] === undefined) {
+        index[cle] = groupes.length;
+        groupes.push({ cle: cle, libelle_fr: libelleCoeur(cle), evaluations: [], statut_coeur: null, synthese: null });
+      }
+      groupes[index[cle]].evaluations.push(evals[i]);
+    }
+    for (var g = 0; g < groupes.length; g++) {
+      var groupe = groupes[g];
+      var statut = 'SATISFAIT';
+      for (var e = 0; e < groupe.evaluations.length; e++) {
+        var r = groupe.evaluations[e].resultat;
+        if (r === 'NON_SATISFAIT') { statut = 'NON_SATISFAIT'; break; }
+        if (r === 'INCONNU') { statut = 'INCONNU'; }
+      }
+      groupe.statut_coeur = statut;
+      groupe.synthese = statut === 'NON_SATISFAIT'
+        ? 'Règle interne non satisfaite dans ce cœur (résultat de simulation, pas une conformité — D-013).'
+        : statut === 'INCONNU'
+          ? 'Validation externe ou donnée indispensable manquante : statut INCONNU (EX-02 : inconnu ≠ zéro).'
+          : 'Règles internes satisfaites dans ce cœur (résultat interne de simulation — D-013).';
+    }
+    return groupes;
+  }
+
+  function prochaineActionUtile(evaluation) {
+    var evals = (evaluation && evaluation.evaluations) || [];
+    var verdict = (evaluation && evaluation.verdict) || {};
+    var blocages = verdict.blocages || [];
+
+    function evaluationParId(regleId) {
+      for (var i = 0; i < evals.length; i++) {
+        if (evals[i].regle_id === regleId) { return evals[i]; }
+      }
+      return null;
+    }
+
+    if (blocages.length > 0) {
+      var dur = evaluationParId(blocages[0].regle_id);
+      return {
+        priorite: 'BLOCAGE_DUR',
+        regle_id: blocages[0].regle_id,
+        action: (dur && dur.remedies && dur.remedies[0]) || 'Traiter le blocage dur par une procédure documentée (N-002).',
+        note: 'Blocage dur : aucune simulation ne le transforme en réussite (EX-11, N-002) ; les études externes restent requises (D-013).'
+      };
+    }
+
+    var inconnu = null;
+    var nonSat = null;
+    for (var i = 0; i < evals.length; i++) {
+      if (evals[i].resultat === 'INCONNU' && !inconnu) { inconnu = evals[i]; }
+      if (evals[i].resultat === 'NON_SATISFAIT' && !nonSat) { nonSat = evals[i]; }
+    }
+
+    if (inconnu) {
+      return {
+        priorite: 'DONNEE_MANQUANTE',
+        regle_id: inconnu.regle_id,
+        action: (inconnu.remedies && inconnu.remedies[0]) || 'Réunir la donnée indispensable manquante (EX-02).',
+        note: 'Une donnée manquante reste INCONNU, jamais une réussite (EX-02).'
+      };
+    }
+
+    if (nonSat) {
+      return {
+        priorite: 'REGLE_NON_SATISFAITE',
+        regle_id: nonSat.regle_id,
+        action: (nonSat.remedies && nonSat.remedies[0]) || 'Revoir la configuration pour satisfaire la règle.',
+        note: 'Règle de simulation non satisfaite : remède interne, sans portée réglementaire (D-013).'
+      };
+    }
+
+    return {
+      priorite: 'ETUDE_EXTERNE',
+      regle_id: null,
+      action: 'Figer cette variante d\'étude et lancer les études externes.',
+      note: 'Compatible moteur ≠ certifié : les validations constructives restent à produire hors simulation (D-013, EX-24).'
+    };
+  }
+
   OETB.Regles = {
     evaluerPack: evaluerPack,
     evaluerRegle: evaluerRegle,
-    creerContexteEvaluation: creerContexteEvaluation
+    creerContexteEvaluation: creerContexteEvaluation,
+    COEURS: COEURS,
+    coeurDeRegle: coeurDeRegle,
+    grouperParCoeur: grouperParCoeur,
+    prochaineActionUtile: prochaineActionUtile
   };
 })(typeof window !== 'undefined' ? window : globalThis);
