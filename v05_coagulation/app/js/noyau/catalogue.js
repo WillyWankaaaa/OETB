@@ -29,6 +29,21 @@
     var surfaceFenetres = arrondi2(parois.ouvertures - dimFab.porte_l_m * dimFab.porte_h_m);
     var nbFenetres = Math.round(surfaceFenetres / aireFenetre);
 
+    var listeEspaces = (geometrie.espaces && geometrie.espaces.espaces) || [];
+    var nbEspacesNonEntree = 0;
+    var nbSejours = 0;
+    for (var e = 0; e < listeEspaces.length; e++) {
+      if (listeEspaces[e].type !== 'entree_circulation') { nbEspacesNonEntree++; }
+      if (listeEspaces[e].type === 'sejour_cuisine') { nbSejours++; }
+    }
+    var nbPortesInterieures = Math.max(0, nbEspacesNonEntree - nbSejours);
+
+    var joursMontage = Math.ceil(
+      fab.panneaux_murs_m2 / 40 +
+      (parois.planchers + parois.toiture) / 60 +
+      niveaux * 1.5
+    );
+
     var def = [
       {
         composant_id: 'COMP-STRUCT-POTEAU-DEMO',
@@ -84,6 +99,30 @@
         quantite: 1,
         unite: 'u',
         detail: 'Noyau technique concentré (D-005, hypothèse)'
+      },
+      {
+        composant_id: 'COMP-MENU-PORTE-INT-DEMO',
+        quantite: nbPortesInterieures,
+        unite: 'u',
+        detail: 'Une porte par espace fermé ; séjour-cuisine supposé ouvert sur la circulation (heuristique DEMO, héritage v0.1 DOO-I)'
+      },
+      {
+        composant_id: 'COMP-ELEC-LOT-DEMO',
+        quantite: 1,
+        unite: 'lot',
+        detail: 'Lot électricité forfaitaire, concentré au noyau (héritage v0.1 ELE-T, hypothèse DEMO)'
+      },
+      {
+        composant_id: 'COMP-VEN-LOT-DEMO',
+        quantite: 1,
+        unite: 'lot',
+        detail: 'Lot ventilation forfaitaire (héritage v0.1 VEN-M, hypothèse DEMO)'
+      },
+      {
+        composant_id: 'COMP-PLU-LOT-DEMO',
+        quantite: 1,
+        unite: 'lot',
+        detail: 'Lot plomberie forfaitaire, concentré au noyau (héritage v0.1 PLU-M, hypothèse DEMO)'
       }
     ];
 
@@ -110,6 +149,16 @@
       statut: 'DEMO',
       geometrie_version: geometrie.version,
       instances: instances,
+      indicateurs: {
+        duree_montage: {
+          statut: 'DEMO',
+          jours_estimes: joursMontage,
+          formule: 'plafond(panneaux_murs_m2 / 40 + (planchers + toiture) / 60 + niveaux × 1,5) — base 2D (D-005), héritage v0.1',
+          coefficients: { m2_paroi_par_jour: 40, m2_plancher_toiture_par_jour: 60, jours_par_niveau: 1.5 },
+          statut_coefficients: 'A_VERIFIER',
+          provenance: provenance + ' + coefficients DEMO A_VERIFIER — simulation d\'ordonnancement grossière, pas un planning'
+        }
+      },
       note: 'Quantités dérivées de la seule géométrie canonique — pas de nombre saisi à la main (EX-05, réponse à A-13).'
     };
   }

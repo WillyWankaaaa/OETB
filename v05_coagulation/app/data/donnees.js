@@ -85,7 +85,7 @@
 };
 
   OETB.DONNEES.catalogue_demo = {
-  "version": "0.5.0-demo",
+  "version": "0.5.1-demo",
   "statut": "DEMO",
   "libelle": "Catalogue de démonstration — familles et composants fictifs, hors qualification",
   "avertissement": "Aucun composant ici n'est qualifié. Les maturités ci-dessous décrivent une intention de cycle de catalogue, pas un état validé (MASTER §4, EX-03).",
@@ -142,6 +142,11 @@
     {
       "famille_id": "NOYAU_TECHNIQUE",
       "libelle_fr": "Noyau technique concentré",
+      "organe": "circulation_des_fluides"
+    },
+    {
+      "famille_id": "RESEAUX",
+      "libelle_fr": "Lots techniques (réseaux)",
       "organe": "circulation_des_fluides"
     }
   ],
@@ -234,6 +239,50 @@
       "libelle_fr": "Noyau technique (démonstration)",
       "interfaces": [
         "RESEAUX/NOYAU (candidat, non dimensionné)"
+      ]
+    },
+    {
+      "component_id": "COMP-MENU-PORTE-INT-DEMO",
+      "famille_id": "MENUISERIE",
+      "version": "0.5.1-demo",
+      "maturite": "EXPERIMENTAL",
+      "libelle_fr": "Bloc-porte intérieur 0,90 × 2,10 m (démonstration)",
+      "statut": "A_VERIFIER",
+      "interfaces": [
+        "MENUISERIE/PORTE-INT-CLOISON (candidat, non dimensionné)"
+      ]
+    },
+    {
+      "component_id": "COMP-ELEC-LOT-DEMO",
+      "famille_id": "RESEAUX",
+      "version": "0.5.1-demo",
+      "maturite": "EXPERIMENTAL",
+      "libelle_fr": "Lot électricité — tableau + distribution (démonstration)",
+      "statut": "A_VERIFIER",
+      "interfaces": [
+        "RESEAUX/ELEC-NOYAU (candidat, non dimensionné)"
+      ]
+    },
+    {
+      "component_id": "COMP-VEN-LOT-DEMO",
+      "famille_id": "RESEAUX",
+      "version": "0.5.1-demo",
+      "maturite": "EXPERIMENTAL",
+      "libelle_fr": "Lot ventilation (démonstration)",
+      "statut": "A_VERIFIER",
+      "interfaces": [
+        "RESEAUX/VEN-NOYAU (candidat, non dimensionné)"
+      ]
+    },
+    {
+      "component_id": "COMP-PLU-LOT-DEMO",
+      "famille_id": "RESEAUX",
+      "version": "0.5.1-demo",
+      "maturite": "EXPERIMENTAL",
+      "libelle_fr": "Lot plomberie — distribution concentrée (démonstration)",
+      "statut": "A_VERIFIER",
+      "interfaces": [
+        "RESEAUX/PLU-NOYAU (candidat, non dimensionné)"
       ]
     }
   ],
@@ -461,11 +510,11 @@
 };
 
   OETB.DONNEES.couts_demo = {
-  "version": "0.5.0-demo",
+  "version": "0.5.1-demo",
   "statut": "DEMO",
   "devise": "EUR",
   "taxe": "HT",
-  "avertissement": "Prix unitaires FICTIFS issus des archives de prototypes (DEMO). Aucun montant de marché, aucune cible, aucun coût de maison validé (J-003, MASTER §16). Inconnu ≠ zéro (EX-21).",
+  "avertissement": "Prix unitaires FICTIFS : issus des archives de prototypes (ARCHIVE_PROTO_DEMO) ou hypothèses v0.5.1 (HYPOTHESE_DEMO_V051). Aucun montant de marché, aucune cible, aucun coût de maison validé (J-003, MASTER §16). Inconnu ≠ zéro (EX-21).",
   "prix_unitaires_demo": [
     {
       "composant_id": "COMP-STRUCT-POTEAU-DEMO",
@@ -520,6 +569,30 @@
       "valeur": 3500,
       "unite": "EUR/u",
       "source": "ARCHIVE_PROTO_DEMO"
+    },
+    {
+      "composant_id": "COMP-MENU-PORTE-INT-DEMO",
+      "valeur": 350,
+      "unite": "EUR/u",
+      "source": "HYPOTHESE_DEMO_V051"
+    },
+    {
+      "composant_id": "COMP-ELEC-LOT-DEMO",
+      "valeur": 2500,
+      "unite": "EUR/lot",
+      "source": "HYPOTHESE_DEMO_V051"
+    },
+    {
+      "composant_id": "COMP-VEN-LOT-DEMO",
+      "valeur": 3000,
+      "unite": "EUR/lot",
+      "source": "HYPOTHESE_DEMO_V051"
+    },
+    {
+      "composant_id": "COMP-PLU-LOT-DEMO",
+      "valeur": 2200,
+      "unite": "EUR/lot",
+      "source": "HYPOTHESE_DEMO_V051"
     }
   ],
   "allocation_cout_complet": {

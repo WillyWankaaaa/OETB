@@ -1,5 +1,5 @@
 {
-  "version": "0.5.0-demo",
+  "version": "0.5.1-demo",
   "statut": "DEMO",
   "libelle": "Catalogue de démonstration — familles et composants fictifs, hors qualification",
   "avertissement": "Aucun composant ici n'est qualifié. Les maturités ci-dessous décrivent une intention de cycle de catalogue, pas un état validé (MASTER §4, EX-03).",
@@ -23,13 +23,46 @@
     "statut": "A_VERIFIER"
   },
   "familles": [
-    { "famille_id": "STRUCT", "libelle_fr": "Structure primaire", "organe": "squelette" },
-    { "famille_id": "PLANCHER", "libelle_fr": "Planchers préfabriqués", "organe": "squelette" },
-    { "famille_id": "ENVELOPPE", "libelle_fr": "Enveloppe 2D", "organe": "peau" },
-    { "famille_id": "TOITURE", "libelle_fr": "Toiture", "organe": "peau" },
-    { "famille_id": "CLOISON", "libelle_fr": "Cloisons non porteuses", "organe": "morphologie" },
-    { "famille_id": "MENUISERIE", "libelle_fr": "Ouvertures", "organe": "peau" },
-    { "famille_id": "NOYAU_TECHNIQUE", "libelle_fr": "Noyau technique concentré", "organe": "circulation_des_fluides" }
+    {
+      "famille_id": "STRUCT",
+      "libelle_fr": "Structure primaire",
+      "organe": "squelette"
+    },
+    {
+      "famille_id": "PLANCHER",
+      "libelle_fr": "Planchers préfabriqués",
+      "organe": "squelette"
+    },
+    {
+      "famille_id": "ENVELOPPE",
+      "libelle_fr": "Enveloppe 2D",
+      "organe": "peau"
+    },
+    {
+      "famille_id": "TOITURE",
+      "libelle_fr": "Toiture",
+      "organe": "peau"
+    },
+    {
+      "famille_id": "CLOISON",
+      "libelle_fr": "Cloisons non porteuses",
+      "organe": "morphologie"
+    },
+    {
+      "famille_id": "MENUISERIE",
+      "libelle_fr": "Ouvertures",
+      "organe": "peau"
+    },
+    {
+      "famille_id": "NOYAU_TECHNIQUE",
+      "libelle_fr": "Noyau technique concentré",
+      "organe": "circulation_des_fluides"
+    },
+    {
+      "famille_id": "RESEAUX",
+      "libelle_fr": "Lots techniques (réseaux)",
+      "organe": "circulation_des_fluides"
+    }
   ],
   "composants": [
     {
@@ -38,7 +71,9 @@
       "version": "0.1-demo",
       "maturite": "EXPERIMENTAL",
       "libelle_fr": "Poteau bois (démonstration)",
-      "interfaces": ["STRUCT/POTEAU-POUTRE (candidat, non dimensionné)"]
+      "interfaces": [
+        "STRUCT/POTEAU-POUTRE (candidat, non dimensionné)"
+      ]
     },
     {
       "component_id": "COMP-STRUCT-POUTRE-DEMO",
@@ -46,7 +81,9 @@
       "version": "0.1-demo",
       "maturite": "EXPERIMENTAL",
       "libelle_fr": "Poutre bois (démonstration)",
-      "interfaces": ["STRUCT/POTEAU-POUTRE (candidat, non dimensionné)"]
+      "interfaces": [
+        "STRUCT/POTEAU-POUTRE (candidat, non dimensionné)"
+      ]
     },
     {
       "component_id": "COMP-PLANCHER-PANNEAU-DEMO",
@@ -54,7 +91,9 @@
       "version": "0.1-demo",
       "maturite": "EXPERIMENTAL",
       "libelle_fr": "Panneau de plancher préfabriqué (démonstration)",
-      "interfaces": ["STRUCT/POUTRE-PLANCHER (candidat, non dimensionné)"]
+      "interfaces": [
+        "STRUCT/POUTRE-PLANCHER (candidat, non dimensionné)"
+      ]
     },
     {
       "component_id": "COMP-ENV-PANNEAU-MUR-DEMO",
@@ -62,7 +101,9 @@
       "version": "0.1-demo",
       "maturite": "EXPERIMENTAL",
       "libelle_fr": "Panneau de façade 2D (démonstration)",
-      "interfaces": ["ENV/FACADE-PLANCHER (candidat, non dimensionné)"]
+      "interfaces": [
+        "ENV/FACADE-PLANCHER (candidat, non dimensionné)"
+      ]
     },
     {
       "component_id": "COMP-CLOISON-DEMO",
@@ -70,7 +111,9 @@
       "version": "0.1-demo",
       "maturite": "EXPERIMENTAL",
       "libelle_fr": "Cloison non porteuse (démonstration)",
-      "interfaces": ["CLOISON/PLANCHER (candidat, non dimensionné)"]
+      "interfaces": [
+        "CLOISON/PLANCHER (candidat, non dimensionné)"
+      ]
     },
     {
       "component_id": "COMP-TOITURE-PANNEAU-DEMO",
@@ -78,7 +121,9 @@
       "version": "0.1-demo",
       "maturite": "EXPERIMENTAL",
       "libelle_fr": "Panneau de toiture (démonstration)",
-      "interfaces": ["TOIT/FACADE (candidat, non dimensionné)"]
+      "interfaces": [
+        "TOIT/FACADE (candidat, non dimensionné)"
+      ]
     },
     {
       "component_id": "COMP-MENU-FENETRE-120-DEMO",
@@ -86,7 +131,9 @@
       "version": "0.1-demo",
       "maturite": "PROTOTYPE",
       "libelle_fr": "Fenêtre 1,20 × 1,20 m (démonstration)",
-      "interfaces": ["MENU/PAROI (candidat, non dimensionné)"]
+      "interfaces": [
+        "MENU/PAROI (candidat, non dimensionné)"
+      ]
     },
     {
       "component_id": "COMP-MENU-PORTE-090-DEMO",
@@ -94,7 +141,9 @@
       "version": "0.1-demo",
       "maturite": "PROTOTYPE",
       "libelle_fr": "Porte d'entrée 0,90 × 2,10 m (démonstration)",
-      "interfaces": ["MENU/PAROI (candidat, non dimensionné)"]
+      "interfaces": [
+        "MENU/PAROI (candidat, non dimensionné)"
+      ]
     },
     {
       "component_id": "COMP-NOYAU-TECH-DEMO",
@@ -102,7 +151,53 @@
       "version": "0.1-demo",
       "maturite": "EXPERIMENTAL",
       "libelle_fr": "Noyau technique (démonstration)",
-      "interfaces": ["RESEAUX/NOYAU (candidat, non dimensionné)"]
+      "interfaces": [
+        "RESEAUX/NOYAU (candidat, non dimensionné)"
+      ]
+    },
+    {
+      "component_id": "COMP-MENU-PORTE-INT-DEMO",
+      "famille_id": "MENUISERIE",
+      "version": "0.5.1-demo",
+      "maturite": "EXPERIMENTAL",
+      "libelle_fr": "Bloc-porte intérieur 0,90 × 2,10 m (démonstration)",
+      "statut": "A_VERIFIER",
+      "interfaces": [
+        "MENUISERIE/PORTE-INT-CLOISON (candidat, non dimensionné)"
+      ]
+    },
+    {
+      "component_id": "COMP-ELEC-LOT-DEMO",
+      "famille_id": "RESEAUX",
+      "version": "0.5.1-demo",
+      "maturite": "EXPERIMENTAL",
+      "libelle_fr": "Lot électricité — tableau + distribution (démonstration)",
+      "statut": "A_VERIFIER",
+      "interfaces": [
+        "RESEAUX/ELEC-NOYAU (candidat, non dimensionné)"
+      ]
+    },
+    {
+      "component_id": "COMP-VEN-LOT-DEMO",
+      "famille_id": "RESEAUX",
+      "version": "0.5.1-demo",
+      "maturite": "EXPERIMENTAL",
+      "libelle_fr": "Lot ventilation (démonstration)",
+      "statut": "A_VERIFIER",
+      "interfaces": [
+        "RESEAUX/VEN-NOYAU (candidat, non dimensionné)"
+      ]
+    },
+    {
+      "component_id": "COMP-PLU-LOT-DEMO",
+      "famille_id": "RESEAUX",
+      "version": "0.5.1-demo",
+      "maturite": "EXPERIMENTAL",
+      "libelle_fr": "Lot plomberie — distribution concentrée (démonstration)",
+      "statut": "A_VERIFIER",
+      "interfaces": [
+        "RESEAUX/PLU-NOYAU (candidat, non dimensionné)"
+      ]
     }
   ],
   "sources": [

@@ -32,7 +32,8 @@
     for (var j = 0; j < prix.length; j++) {
       t.vrai(!!ids[prix[j].composant_id], 'composant connu : ' + prix[j].composant_id);
       t.vrai(prix[j].valeur > 0, 'prix positif : ' + prix[j].composant_id);
-      t.egal(prix[j].source, 'ARCHIVE_PROTO_DEMO', 'source fictive déclarée');
+      var sourcesFictives = ['ARCHIVE_PROTO_DEMO', 'HYPOTHESE_DEMO_V051'];
+      t.vrai(sourcesFictives.indexOf(prix[j].source) !== -1, 'source fictive déclarée : ' + prix[j].composant_id);
     }
   });
 

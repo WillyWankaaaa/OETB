@@ -46,6 +46,23 @@
     t.vrai(fab.panneaux_murs_m2 >= m.geometrie.surfaces.parois_m2.murs_nets, 'fabriqué couvre le net');
   });
 
+  t.cas('Métrés vague A : portes intérieures dérivées des espaces, lots réseaux, durée de montage', function () {
+    var m = aux.construireModelePreset();
+    var inst = {};
+    for (var i = 0; i < m.metres.instances.length; i++) {
+      inst[m.metres.instances[i].component_id] = m.metres.instances[i];
+    }
+    t.egal(inst['COMP-MENU-PORTE-INT-DEMO'].quantite, 5, 'une porte par espace fermé, séjour-hub et entrée exclus (7 espaces − 2)');
+    t.egal(inst['COMP-ELEC-LOT-DEMO'].quantite, 1, 'un lot électricité');
+    t.egal(inst['COMP-VEN-LOT-DEMO'].quantite, 1, 'un lot ventilation');
+    t.egal(inst['COMP-PLU-LOT-DEMO'].quantite, 1, 'un lot plomberie');
+    var duree = m.metres.indicateurs.duree_montage;
+    t.egal(duree.statut, 'DEMO', 'durée marquée DEMO');
+    t.egal(duree.jours_estimes, 10, 'durée de montage estimée : plafond(3,6 + 2,592 + 3) = 10 j');
+    t.egal(duree.statut_coefficients, 'A_VERIFIER', 'coefficients A_VERIFIER');
+    t.vrai(duree.provenance.indexOf(m.geometrie.version) !== -1, 'durée dérivée de la géométrie versionnée');
+  });
+
   t.cas('Métrés : refus si la géométrie n\'a pas d\'espaces affectés', function () {
     var g = OETB.Geometrie.deriver(aux.entreesPreset(), D.trame, { limites: D.trame.limites });
     t.leve(function () {

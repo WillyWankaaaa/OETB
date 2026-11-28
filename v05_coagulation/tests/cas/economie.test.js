@@ -17,9 +17,22 @@
     t.proche(somme, m.economie.cout_direct.total_direct_demo, 0.01, 'total = somme des lignes');
   });
 
-  t.cas('Économie : coût direct du preset = 26 883,60 EUR DEMO (valeur de référence v0.5.1)', function () {
+  t.cas('Économie : coût direct du preset = 36 333,60 EUR DEMO (valeur de référence v0.5.2, vague A incluse)', function () {
     var m = aux.construireModelePreset();
-    t.proche(m.economie.cout_direct.total_direct_demo, 26883.6, 0.01, 'coût direct de référence');
+    t.proche(m.economie.cout_direct.total_direct_demo, 36333.6, 0.01, 'coût direct de référence');
+  });
+
+  t.cas('Économie vague A : portes intérieures et lots réseaux facturés, héritage v0.1 tracé', function () {
+    var m = aux.construireModelePreset();
+    var lignes = {};
+    for (var i = 0; i < m.economie.cout_direct.lignes.length; i++) {
+      lignes[m.economie.cout_direct.lignes[i].component_id] = m.economie.cout_direct.lignes[i];
+    }
+    t.proche(lignes['COMP-MENU-PORTE-INT-DEMO'].montant, 1750, 0.01, '5 portes intérieures × 350 EUR/u');
+    t.proche(lignes['COMP-ELEC-LOT-DEMO'].montant, 2500, 0.01, 'lot électricité');
+    t.proche(lignes['COMP-VEN-LOT-DEMO'].montant, 3000, 0.01, 'lot ventilation');
+    t.proche(lignes['COMP-PLU-LOT-DEMO'].montant, 2200, 0.01, 'lot plomberie');
+    t.egal(lignes['COMP-MENU-PORTE-INT-DEMO'].source_prix, 'HYPOTHESE_DEMO_V051', 'provenance des nouveaux prix tracée, jamais ARCHIVE à tort');
   });
 
   t.cas('Économie : cohérence d\'unités — prix au m² appliqués à la surface, pas aux unités (v0.5.1)', function () {

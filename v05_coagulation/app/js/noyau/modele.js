@@ -2,7 +2,7 @@
   'use strict';
   var OETB = global.OETB = global.OETB || {};
 
-  var VERSION_MOTEUR = '0.5.1-alpha';
+  var VERSION_MOTEUR = '0.5.2-alpha';
 
   function construire(entrees, donnees) {
     var d = donnees || (global.OETB && global.OETB.DONNEES) || {};

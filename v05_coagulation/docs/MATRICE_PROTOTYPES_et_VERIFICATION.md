@@ -33,9 +33,9 @@ Défauts connus de ces prototypes (non réintroduits) : surfaces confondues (l'a
 | Plan 2D | v0.1–v0.4 | canvas `dessinerPlan` (murs, fenêtres, porte, cotes) | **Conservée** (simplifiée, sans SVG 3D) |
 | Affectation sémantique des espaces | v0.2 | `affecterEspaces` (séjour/sdb/entrée/chambres/tech) déterministe | **Améliorable** — enrichir vers les types v0.2 (wet/core/living/calm/patio) |
 | Métrés dérivés (poteaux, poutres, plancher, murs, toiture, fenêtres, porte, noyau) | v0.1–v0.4 | `Catalogue.deriverMetres`, provenance géométrie versionnée | **Améliorée** (plus de nombres saisis à la main) |
-| **Lots techniques (élec/ventilation/plomberie)** | v0.1 | **Absente** | **À réintégrer** (composants DEMO dérivés, lot forfaitaire) |
-| **Portes intérieures** | v0.1 | **Absente** | **À réintégrer** (dérivée du nombre d'espaces) |
-| **Durée de montage (jours)** | v0.1 | **Absente** | **À réintégrer** (simulation DEMO, indicateur séparé) |
+| **Lots techniques (élec/ventilation/plomberie)** | v0.1 | **Réintégrée en v0.5.2** (lots forfaitaires DEMO, famille RESEAUX) | **FAIT** |
+| **Portes intérieures** | v0.1 | **Réintégrée en v0.5.2** (dérivée des espaces, séjour-hub exclu, heuristique tracée) | **FAIT** |
+| **Durée de montage (jours)** | v0.1 | **Réintégrée en v0.5.2** (`metres.indicateurs.duree_montage`, coefficients A_VÉRIFIER) | **FAIT** |
 | Coût direct multi-lignes | v0.3–v0.4 | `Economie.calculerCoutDirect` (PU fictifs d'archive tracés) | **Améliorée** (quantités dérivées, inconnu ≠ zéro) |
 | Base de coûts éditable + packs JSON | v0.3 | JSON canonique + `donnees.js` généré ; pas d'édition ni import | **À réintégrer** (import de packs de coûts horodatés, persistance locale offline) |
 | **Historique de provenance des prix** | v0.3 | `source_prix` par ligne, sans historique | **À réintégrer** (UPDATE_HISTORY horodaté par prix) |
@@ -56,9 +56,9 @@ Défauts connus de ces prototypes (non réintroduits) : surfaces confondues (l'a
 | Import/export de packs | v0.3–v0.4 | Export d'étude JSON uniquement (EX-12) | **Partiellement conservée** — l'import de packs de coûts est l'extension naturelle |
 | Persistance locale (localStorage) | v0.3 | Absente (sans état côté client) | **À réintégrer** (offline, sans base distante — D-002) |
 
-## 4. Pistes de coagulation (prochaines vagues)
+## 4. Pistes de coagulation (vagues)
 
-1. **Vague A — métrés perdus** : portes intérieures (dérivées des espaces), lots techniques ELE/VEN/PLU (forfaits DEMO), durée de montage. Zéro changement d'architecture : ce sont des lignes de `deriverMetres` + entrées catalogue/coûts.
+1. **Vague A — métrés perdus : FAIT en v0.5.2.** Portes intérieures dérivées des espaces (une porte par espace fermé ; séjour-cuisine supposé hub ouvert — heuristique DEMO tracée), lots réseaux forfaitaires ELE/VEN/PLU (concentrés au noyau D-005), durée de montage estimée (`metres.indicateurs.duree_montage`, coefficients DEMO A_VÉRIFIER, base 2D). Nouveaux composants dans le catalogue (famille RESEAUX), prix sourcés `HYPOTHESE_DEMO_V051`. Zéro changement d'architecture : lignes de `deriverMetres` + entrées catalogue/coûts.
 2. **Vague B — coûts vivants** : import de packs de coûts JSON (schéma des packs v0.3/v0.4 réconcilié avec `couts_demo.json`), horodatage de provenance par prix, persistance localStorage. L'export d'étude EX-12 reste la seule sortie.
 3. **Vague C — lecture du verdict** : regroupement des évaluations par cœur de règles (v0.4), « prochaine action utile » dérivée des remedies existants, mode débutant/avancé.
 4. **Vague D — espaces v0.2** : enrichir `affecterEspaces` (types wet/core/living/calm, patio), portes intérieures dérivées, métré cloisons par espace.
@@ -80,7 +80,7 @@ Méthode : recalcul complet hors du code (Python, à partir des seules hypothès
 Conséquences pour le preset FAMILLE 95 (version géométrie inchangée `G-360-360-2x2-N2-EF30-EC10`) :
 
 - Surface utile : **100,82 m²** (au lieu de 95,904). La grille 2×2 dépasse de **0,82 m²** l'objectif programme 90–100 m² : la règle `PROG-SURF-UTILE` passe de SATISFAIT à **NON_SATISFAIT**, avec ses remèdes affichés. C'est un résultat honnête : la granularité cellulaire (12,96 m²) ne permet pas de descendre sous 100,82 m² d'utile pour ce programme ; les bornes du programme ne sont pas ajustées pour « faire passer » la configuration (leçon A-13 : ne jamais caler un calcul sur la règle).
-- Coût direct DEMO : **26 883,60 €** (au lieu de 23 144,80 €), entièrement réconcilié ligne à ligne avec la géométrie versionnée.
+- Coût direct DEMO : **26 883,60 €** (au lieu de 23 144,80 €), entièrement réconcilié ligne à ligne avec la géométrie versionnée. (Depuis la vague A, v0.5.2 : **36 333,60 €** avec portes intérieures et lots réseaux.)
 - Verdict inchangé : mode **EXPLORATION**, `construire_possible = false`, 2 blocages durs INCONNU (incendie, réglementaire) — la règle de programme en échec n'ajoute pas de blocage constructif.
 - Épaisseurs, dimensions fabriquées et prix unitaires restent **DEMO / A_VÉRIFIER** ; la surface réglementaire reste INCONNU (non inventée).
 
