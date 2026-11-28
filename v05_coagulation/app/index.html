@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>On est tout bien — v0.5 Coagulation</title>
+<link rel="stylesheet" href="styles/app.css">
+</head>
+<body>
+
+<header class="entete">
+  <div class="entete-titre">
+    <h1>On est tout bien</h1>
+    <span class="version">v0.5 — Coagulation · noyau géométrique et modèle commun</span>
+  </div>
+  <button id="btn-export" type="button">Exporter l'étude (JSON)</button>
+</header>
+
+<div class="bandeau" role="note">
+  <strong>SIMULATION &amp; EXPLORATION.</strong>
+  Rien dans cette application ne constitue une validation constructive, une conformité ou un prix de marché
+  (D-013 : compatible moteur ≠ certifié ; D-015 : démonstrations ≠ mesures ; J-003 : coûts DEMO ≠ prix).
+  Les surfaces réglementaires et le volet sécurité restent <em>INCONNUS</em> tant qu'aucune preuve recevable n'existe.
+</div>
+
+<nav class="onglets" role="tablist">
+  <button role="tab" data-vue="programme" aria-selected="true">Programme</button>
+  <button role="tab" data-vue="geometrie" aria-selected="false">Géométrie</button>
+  <button role="tab" data-vue="composants" aria-selected="false">Composants &amp; métrés</button>
+  <button role="tab" data-vue="regles" aria-selected="false">Règles</button>
+  <button role="tab" data-vue="economie" aria-selected="false">Économie</button>
+  <button role="tab" data-vue="etat" aria-selected="false">État &amp; archives</button>
+</nav>
+
+<main id="contenu" class="contenu"></main>
+
+<footer class="pied">
+  Noyau déterministe local, hors ligne, sans API payante ni base distante (D-002) ·
+  moteur <span id="pied-version"></span> · données : archives v0.3 + démonstrations marquées.
+</footer>
+
+<script src="js/noyau/statuts.js"></script>
+<script src="js/noyau/geometrie.js"></script>
+<script src="js/noyau/catalogue.js"></script>
+<script src="js/noyau/regles.js"></script>
+<script src="js/noyau/economie.js"></script>
+<script src="js/noyau/modele.js"></script>
+<script src="js/ui/vues.js"></script>
+<script src="data/donnees.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

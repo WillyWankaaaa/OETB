@@ -1,0 +1,294 @@
+(function (global) {
+  'use strict';
+  var OETB = global.OETB = global.OETB || {};
+
+  var EPS = 1e-9;
+
+  function proche(a, b, tol) {
+    return Math.abs(a - b) <= (tol || EPS);
+  }
+
+  function estMultiple(x, pas) {
+    var reste = Math.abs(x / pas - Math.round(x / pas));
+    return reste < 1e-6;
+  }
+
+  function arrondi3(x) {
+    return Math.round(x * 1000) / 1000;
+  }
+
+  function validerTrame(trame) {
+    var defauts = { M: 0.1, P: 0.3, F: 0.6 };
+    var travees = { B10: 3.0, B12: 3.6, B14: 4.2 };
+    if (!trame) { trame = {}; }
+    return {
+      version: trame.version || '0.2.1',
+      decision: trame.decision || 'D-004',
+      statut_decision: trame.statut_decision || 'PROVISOIRE',
+      pas: trame.pas || defauts,
+      travees_m: trame.travees_m || travees,
+      travee_dominante: trame.travee_dominante || 'B12',
+      sources: trame.sources || ['02_TRAME/TRAME_v0.2.1.md']
+    };
+  }
+
+  function traveesDisponibles(trame) {
+    var t = validerTrame(trame);
+    return Object.keys(t.travees_m).map(function (k) { return t.travees_m[k]; });
+  }
+
+  function validerEtCadrerEntrees(entrees, trameBrute, limites) {
+    var t = validerTrame(trameBrute);
+    var lim = limites || {};
+    var e = entrees || {};
+
+    var surface = Number(e.surface_demandee_m2);
+    if (!isFinite(surface) || surface <= 0) {
+      throw new Error('Surface demandée invalide : attendu un nombre positif, reçu ' + e.surface_demandee_m2);
+    }
+    surface = Math.min(Math.max(surface, lim.surface_demandee_min_m2 || 30), lim.surface_demandee_max_m2 || 400);
+
+    var niveaux = Number(e.niveaux);
+    if (!isFinite(niveaux) || niveaux < 1) {
+      throw new Error('Nombre de niveaux invalide : attendu un entier ≥ 1, reçu ' + e.niveaux);
+    }
+    niveaux = Math.min(Math.round(niveaux), lim.niveaux_max || 2);
+
+    var travee = Number(e.travee_m);
+    var disponibles = traveesDisponibles(t);
+    var trouvee = disponibles.filter(function (v) { return proche(v, travee); });
+    if (trouvee.length === 0) {
+      throw new Error('Travée ' + travee + ' m hors trame D-004 (disponibles : ' + disponibles.join(' / ') + ' m)');
+    }
+    travee = trouvee[0];
+
+    var profondeur = Number(e.profondeur_m) || 3.6;
+    if (!isFinite(profondeur) || profondeur <= 0) {
+      throw new Error('Profondeur de cellule invalide : ' + e.profondeur_m);
+    }
+    profondeur = Math.min(Math.max(profondeur, lim.profondeur_min_m || 2.4), lim.profondeur_max_m || 6.0);
+    if (!estMultiple(profondeur, 0.3)) {
+      profondeur = Math.round(profondeur / 0.3) * 0.3;
+    }
+
+    var chambres = Number(e.chambres_souhaitees);
+    if (!isFinite(chambres) || chambres < 0) { chambres = 0; }
+
+    return {
+      surface_demandee_m2: surface,
+      niveaux: niveaux,
+      travee_m: travee,
+      profondeur_m: arrondi3(profondeur),
+      chambres_souhaitees: Math.round(chambres),
+      habitants: e.habitants || null
+    };
+  }
+
+  function grillePour(nCellules) {
+    var cols = Math.ceil(Math.sqrt(nCellules));
+    var rows = Math.ceil(nCellules / cols);
+    return { cols: cols, rows: rows };
+  }
+
+  function deriver(entrees, trameBrute, options) {
+    var t = validerTrame(trameBrute);
+    var opt = options || {};
+    var ep = opt.epaisseurs_demo_m || { facade: 0.3, cloison: 0.1, plancher: 0.3, toiture: 0.3 };
+    var hauteurNiveau = opt.hauteur_niveau_demo_m || 2.7;
+    var dimFab = opt.dimensions_fabriquees_demo ||
+      { panneau_mur_l_m: 1.2, panneau_mur_h_m: 2.4, fenetre_l_m: 1.2, fenetre_h_m: 1.2, porte_l_m: 0.9, porte_h_m: 2.1 };
+
+    var e = validerEtCadrerEntrees(entrees, t, opt.limites);
+    var b = e.travee_m;
+    var p = e.profondeur_m;
+    var niveaux = e.niveaux;
+
+    var aireCellule = arrondi3(b * p);
+    var cellulesParNiveau = Math.ceil((e.surface_demandee_m2 / niveaux) / aireCellule);
+    var grille = grillePour(cellulesParNiveau);
+    var cols = grille.cols;
+    var rows = grille.rows;
+    var cellulesGrille = cols * rows;
+
+    var L_ext = arrondi3(cols * b + 2 * ep.facade);
+    var W_ext = arrondi3(rows * p + 2 * ep.facade);
+    var emprise = arrondi3(L_ext * W_ext);
+
+    var aireNiveau = arrondi3(cols * b * rows * p);
+    var surfaceBrute = arrondi3(aireNiveau * niveaux);
+
+    var longueurCloisonsParNiveau = arrondi3((cols - 1) * rows * p + (rows - 1) * cols * b);
+    var surfaceCloisons = arrondi3(longueurCloisonsParNiveau * ep.cloison * hauteurNiveau * niveaux);
+
+    var surfaceUtile = arrondi3(surfaceBrute - surfaceCloisons);
+
+    var perimetreExt = arrondi3(2 * (L_ext + W_ext));
+    var hauteurTotale = arrondi3(hauteurNiveau * niveaux + (niveaux - 1) * ep.plancher + ep.toiture);
+    var mursExt = arrondi3(perimetreExt * hauteurNiveau * niveaux);
+
+    var modulesFacadeParNiveau = 2 * (cols + rows);
+    var nbFenetres = modulesFacadeParNiveau * niveaux;
+    var surfaceFenetres = arrondi3(nbFenetres * dimFab.fenetre_l_m * dimFab.fenetre_h_m);
+    var surfacePorte = arrondi3(dimFab.porte_l_m * dimFab.porte_h_m);
+    var ouvertures = arrondi3(surfaceFenetres + surfacePorte);
+    var mursNets = arrondi3(mursExt - ouvertures);
+
+    var airePanneau = arrondi3(dimFab.panneau_mur_l_m * dimFab.panneau_mur_h_m);
+    var nbPanneauxMurs = Math.ceil(mursNets / airePanneau);
+    var mursFabriques = arrondi3(nbPanneauxMurs * airePanneau);
+    var chuteMurs = arrondi3(mursFabriques - mursNets);
+
+    var version = 'G-' + Math.round(b * 100) + '-' + Math.round(p * 100) + '-' + cols + 'x' + rows + '-N' + niveaux +
+      '-EF' + Math.round(ep.facade * 100) + '-EC' + Math.round(ep.cloison * 100);
+
+    var geometrie = {
+      version: version,
+      statut_nature: 'SIMULATION_DEMO',
+      trame: { version: t.version, decision: t.decision, statut_decision: t.statut_decision, pas: t.pas, sources: t.sources },
+      hypothese_structure: 'Poteaux-poutres + planchers préfabriqués + enveloppe 2D (D-005 PROVISOIRE) — épaisseurs DEMO A_VÉRIFIER',
+      entrees: e,
+      travee_m: b,
+      profondeur_m: p,
+      cols: cols,
+      rows: rows,
+      niveaux: niveaux,
+      cellules_par_niveau: cellulesParNiveau,
+      cellules_grille_par_niveau: cellulesGrille,
+      cellules_total: cellulesGrille * niveaux,
+      aire_cellule_m2: aireCellule,
+      epaisseurs_m: ep,
+      hauteur_niveau_m: hauteurNiveau,
+      hauteur_totale_m: hauteurTotale,
+      dimensions_exterieures_m: { longueur: L_ext, largeur: W_ext },
+      dimensions_fabriquees_demo: dimFab,
+      surfaces: {
+        demandee_m2: { valeur: e.surface_demandee_m2, provenance: 'entrée programme' },
+        brute_cellules_m2: { valeur: surfaceBrute, provenance: 'geometrie#' + version },
+        emprise_m2: { valeur: emprise, provenance: 'geometrie#' + version },
+        utile_calculee_m2: { valeur: surfaceUtile, provenance: 'geometrie#' + version + ' (brute − cloisons)' },
+        parois_m2: {
+          murs_exterieurs: mursExt,
+          ouvertures: ouvertures,
+          murs_nets: mursNets,
+          cloisons: surfaceCloisons,
+          planchers: arrondi3(aireNiveau * niveaux),
+          toiture: aireNiveau,
+          provenance: 'geometrie#' + version
+        },
+        reglementaire: {
+          valeur: null,
+          statut: 'INCONNU',
+          motif: 'Aucun modèle de surface réglementaire (SHAB ou équivalent) validé dans le corpus — ne pas inventer (EX-05, EX-09).'
+        },
+        fabriquee: {
+          nb_panneaux_murs: nbPanneauxMurs,
+          panneaux_murs_m2: mursFabriques,
+          chute_panneaux_murs_m2: chuteMurs,
+          provenance: 'geometrie#' + version + ' + dimensions fabriquées DEMO (A_VÉRIFIER)'
+        }
+      },
+      espaces: null,
+      provenance: {
+        trame: 'TRAME v' + t.version + ' (D-004 ' + t.statut_decision + ')',
+        epaisseurs: 'catalogue_demo.json (statut A_VERIFIER)',
+        dimensions_fabriquees: 'catalogue_demo.json (statut A_VERIFIER)',
+        convention: 'Une seule géométrie canonique alimente surfaces, métrés, règles et coûts (EX-05, réponse à A-13).'
+      }
+    };
+
+    return geometrie;
+  }
+
+  function affecterEspaces(geometrie, programme) {
+    var cols = geometrie.cols;
+    var rows = geometrie.rows;
+    var niveaux = geometrie.niveaux;
+    var cellulesNiveau = cols * rows;
+    var chambres = Math.max(0, Math.round((programme && programme.chambres_souhaitees) || 0));
+
+    var cellules = [];
+    for (var r = 0; r < rows; r++) {
+      for (var c = 0; c < cols; c++) {
+        cellules.push({ col: c, row: r });
+      }
+    }
+
+    var espaces = [];
+    var curseur = 0;
+
+    function allouer(type, libelle, niveau, combien) {
+      var liste = [];
+      for (var i = 0; i < combien && curseur < cellulesNiveau; i++) {
+        liste.push(cellules[curseur]);
+        curseur++;
+      }
+      if (liste.length > 0) {
+        espaces.push({ type: type, libelle_fr: libelle, niveau: niveau, cellules: liste });
+      }
+    }
+
+    if (niveaux >= 2) {
+      allouer('sejour_cuisine', 'Séjour-cuisine', 0, Math.max(2, Math.ceil(cellulesNiveau / 3)));
+      allouer('sdb', 'Salle de bain', 0, 1);
+      allouer('entree_circulation', 'Entrée / circulation', 0, 1);
+      var resteRDC = cellulesNiveau - curseur;
+      if (resteRDC > 0) {
+        allouer('libre', 'Espace libre / évolutif', 0, resteRDC);
+      }
+      curseur = 0;
+      for (var nCh = 1; nCh <= chambres; nCh++) {
+        allouer('chambre', 'Chambre ' + nCh, 1, 1);
+      }
+      var restantEtage = cellulesNiveau - chambres;
+      if (restantEtage > 0) {
+        allouer('tech', 'Cellule technique', 1, 1);
+        restantEtage--;
+      }
+      if (restantEtage > 0) {
+        allouer('libre', 'Espace libre / évolutif', 1, restantEtage);
+      }
+    } else {
+      allouer('sejour_cuisine', 'Séjour-cuisine', 0, Math.max(2, Math.ceil(cellulesNiveau / 4)));
+      allouer('sdb', 'Salle de bain', 0, 1);
+      allouer('entree_circulation', 'Entrée / circulation', 0, 1);
+      for (var nCh2 = 1; nCh2 <= chambres; nCh2++) {
+        allouer('chambre', 'Chambre ' + nCh2, 0, 1);
+      }
+      allouer('tech', 'Cellule technique', 0, 1);
+      var resteSimple = cellulesNiveau - curseur;
+      if (resteSimple > 0) {
+        allouer('libre', 'Espace libre / évolutif', 0, resteSimple);
+      }
+    }
+
+    var chambresEspaces = espaces.filter(function (es) { return es.type === 'chambre'; });
+    var airesChambres = chambresEspaces.map(function (es) { return es.cellules.length * geometrie.aire_cellule_m2; });
+    var aireChambreMin = airesChambres.length ? Math.min.apply(null, airesChambres) : null;
+
+    var affectation = {
+      statut_nature: 'SIMULATION_DEMO',
+      note: 'Affectation déterministe de démonstration (heuristique) — la cellule n\'est pas une pièce (D-004, MASTER §6).',
+      espaces: espaces,
+      nb_chambres: chambresEspaces.length,
+      nb_chambres_manquantes: Math.max(0, chambres - chambresEspaces.length),
+      aire_cellule_min_m2: aireChambreMin
+    };
+    geometrie.espaces = affectation;
+    return affectation;
+  }
+
+  OETB.Trame = {
+    validerTrame: validerTrame,
+    traveesDisponibles: traveesDisponibles,
+    estMultiple: estMultiple,
+    proche: proche,
+    arrondi3: arrondi3,
+    validerEtCadrerEntrees: validerEtCadrerEntrees
+  };
+
+  OETB.Geometrie = {
+    deriver: deriver,
+    grillePour: grillePour,
+    affecterEspaces: affecterEspaces
+  };
+})(typeof window !== 'undefined' ? window : globalThis);

@@ -1,0 +1,31 @@
+{
+  "version": "0.5.0-demo",
+  "statut": "DEMO",
+  "devise": "EUR",
+  "taxe": "HT",
+  "avertissement": "Prix unitaires FICTIFS issus des archives de prototypes (DEMO). Aucun montant de marché, aucune cible, aucun coût de maison validé (J-003, MASTER §16). Inconnu ≠ zéro (EX-21).",
+  "prix_unitaires_demo": [
+    { "composant_id": "COMP-STRUCT-POTEAU-DEMO", "valeur": 90, "unite": "EUR/u", "source": "ARCHIVE_PROTO_DEMO" },
+    { "composant_id": "COMP-STRUCT-POUTRE-DEMO", "valeur": 120, "unite": "EUR/u", "source": "ARCHIVE_PROTO_DEMO" },
+    { "composant_id": "COMP-PLANCHER-PANNEAU-DEMO", "valeur": 40, "unite": "EUR/m2", "source": "ARCHIVE_PROTO_DEMO" },
+    { "composant_id": "COMP-ENV-PANNEAU-MUR-DEMO", "valeur": 25, "unite": "EUR/m2", "source": "ARCHIVE_PROTO_DEMO" },
+    { "composant_id": "COMP-CLOISON-DEMO", "valeur": 20, "unite": "EUR/m2", "source": "ARCHIVE_PROTO_DEMO" },
+    { "composant_id": "COMP-TOITURE-PANNEAU-DEMO", "valeur": 50, "unite": "EUR/m2", "source": "ARCHIVE_PROTO_DEMO" },
+    { "composant_id": "COMP-MENU-FENETRE-120-DEMO", "valeur": 400, "unite": "EUR/u", "source": "ARCHIVE_PROTO_DEMO" },
+    { "composant_id": "COMP-MENU-PORTE-090-DEMO", "valeur": 600, "unite": "EUR/u", "source": "ARCHIVE_PROTO_DEMO" },
+    { "composant_id": "COMP-NOYAU-TECH-DEMO", "valeur": 3500, "unite": "EUR/u", "source": "ARCHIVE_PROTO_DEMO" }
+  ],
+  "allocation_cout_complet": {
+    "statut": "INCONNU",
+    "motif": "Méthode d'allocation non validée (EX-20, R-09/10). Postes exclusifs non arbitrés ; risque de double compte (A-06).",
+    "postes": ["overhead", "qualite", "garanties_sav", "assurances", "rd_minimale", "renouvellement_outil", "bfr_reserve", "reserve_risque"]
+  },
+  "cinq_objets_ex20": {
+    "cout_direct": "DEMO",
+    "cout_complet": "INCONNU",
+    "prix_plancher_soutenable": "INCONNU",
+    "marge": "INCONNU",
+    "surplus_affectable": "INCONNU"
+  },
+  "sources": ["10_ECONOMIE/ECONOMIE.md", "10_ECONOMIE/economics_schema.json", "MASTER_SPEC_ON_EST_TOUT_BIEN_v0.3.md §16"]
+}

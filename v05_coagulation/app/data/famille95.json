@@ -1,0 +1,25 @@
+{
+  "id": "FAMILLE_95",
+  "statut": "BENCHMARK_CONCEPTUEL",
+  "libelle": "FAMILLE 95 — benchmark conceptuel",
+  "definition": "4 habitants, 90–100 m², 3 chambres, au plus deux niveaux, faible coût, climat continental, extension, maintenabilité. Objectif d'au moins cinq familles distinctes si admissibles.",
+  "programme": {
+    "habitants": 4,
+    "surface_demandee_m2": 95,
+    "chambres_souhaitees": 3,
+    "niveaux": 2,
+    "niveaux_max": 2,
+    "priorites": ["faible_cout", "extension", "maintenabilite"]
+  },
+  "site": {
+    "climat": "CONTINENTAL",
+    "precision": "Climat, surface et extension restent à préciser (R-01, MASTER §13)"
+  },
+  "trame": { "travee_m": 3.6, "profondeur_m": 3.6 },
+  "avertissements": [
+    "Benchmark conceptuel, pas une commande ni une preuve de demande (MASTER §2).",
+    "Aucune configuration dérivée n'est déclarée constructible (D-013).",
+    "Surface, climat et extension restent à préciser (MASTER §13)."
+  ],
+  "sources": ["MASTER_SPEC_ON_EST_TOUT_BIEN_v0.3.md §13", "04_GENERATEUR_SPATIAL/GENERATEUR_v0.2.3.md — benchmark initial"]
+}

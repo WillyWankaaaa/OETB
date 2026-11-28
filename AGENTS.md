@@ -2,6 +2,18 @@
 
 Objectif : préparer puis développer par étapes une version logicielle v0.5 de convergence (« Coagulation »). Le référentiel documentaire historique est en v0.3 ; le dernier prototype historique est en v0.4.
 
+## Mise à jour v0.5 — Coagulation (premier noyau livré)
+
+La première étape de convergence est réalisée dans `v05_coagulation/` : noyau géométrique déterministe, modèle de données commun, moteur d'évaluation de règles, économie à cinq objets, interface web française, tests automatiques (53 cas, commande `node v05_coagulation/tests/lanceur.mjs`). L'état détaillé et les prochaines étapes sont dans [ETAT_ACTUEL.md](ETAT_ACTUEL.md) ; l'architecture est décrite dans `v05_coagulation/docs/ARCHITECTURE_v0.5.md`.
+
+Règles additionnelles pour toute IA reprenant le travail :
+- Travailler dans `v05_coagulation/` ou un espace suivant numéroté ; ne jamais modifier les archives racine ni les données canoniques JSON sans test de synchronisation (`node v05_coagulation/outils/sync_donnees.mjs`).
+- Toute nouvelle fonction entre avec ses tests ; toute divergence géométrie/métrés/coûts est une régression de A-13 et doit être rejetée par les tests.
+- Les hypothèses de démonstration (épaisseurs, dimensions fabriquées, affectation d'espaces, prix) restent marquées DEMO/A_VÉRIFIER et ne quittent ce statut qu'avec une preuve typée (N-003).
+- Les prototypes historiques v0.1–v0.4 sont absents du dépôt à la date de cette livraison ; ne pas les réinventer, chercher les originaux (empreintes dans INVENTAIRE_ET_VERIFICATIONS_v0.3.md).
+
+Le reste de ce fichier décrit la mission initiale, inchangée.
+
 ## Lecture initiale
 1. README_v0.3.md
 2. MASTER_SPEC_ON_EST_TOUT_BIEN_v0.3.md

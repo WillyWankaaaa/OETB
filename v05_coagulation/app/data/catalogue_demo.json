@@ -1,0 +1,113 @@
+{
+  "version": "0.5.0-demo",
+  "statut": "DEMO",
+  "libelle": "Catalogue de démonstration — familles et composants fictifs, hors qualification",
+  "avertissement": "Aucun composant ici n'est qualifié. Les maturités ci-dessous décrivent une intention de cycle de catalogue, pas un état validé (MASTER §4, EX-03).",
+  "hypothese_structure": "Poteaux-poutres + planchers préfabriqués + enveloppe 2D (D-005 PROVISOIRE)",
+  "epaisseurs_demo_m": {
+    "facade": 0.3,
+    "cloison": 0.1,
+    "plancher": 0.3,
+    "toiture": 0.3,
+    "statut": "A_VERIFIER",
+    "note": "Épaisseurs de démonstration dérivées de la trame M=0,10 ; aucune preuve constructive (EX-06 : cote nominale ≠ cote fabriquée ≠ tolérance)."
+  },
+  "hauteur_niveau_demo_m": 2.7,
+  "dimensions_fabriquees_demo": {
+    "panneau_mur_l_m": 1.2,
+    "panneau_mur_h_m": 2.4,
+    "fenetre_l_m": 1.2,
+    "fenetre_h_m": 1.2,
+    "porte_l_m": 0.9,
+    "porte_h_m": 2.1,
+    "statut": "A_VERIFIER"
+  },
+  "familles": [
+    { "famille_id": "STRUCT", "libelle_fr": "Structure primaire", "organe": "squelette" },
+    { "famille_id": "PLANCHER", "libelle_fr": "Planchers préfabriqués", "organe": "squelette" },
+    { "famille_id": "ENVELOPPE", "libelle_fr": "Enveloppe 2D", "organe": "peau" },
+    { "famille_id": "TOITURE", "libelle_fr": "Toiture", "organe": "peau" },
+    { "famille_id": "CLOISON", "libelle_fr": "Cloisons non porteuses", "organe": "morphologie" },
+    { "famille_id": "MENUISERIE", "libelle_fr": "Ouvertures", "organe": "peau" },
+    { "famille_id": "NOYAU_TECHNIQUE", "libelle_fr": "Noyau technique concentré", "organe": "circulation_des_fluides" }
+  ],
+  "composants": [
+    {
+      "component_id": "COMP-STRUCT-POTEAU-DEMO",
+      "famille_id": "STRUCT",
+      "version": "0.1-demo",
+      "maturite": "EXPERIMENTAL",
+      "libelle_fr": "Poteau bois (démonstration)",
+      "interfaces": ["STRUCT/POTEAU-POUTRE (candidat, non dimensionné)"]
+    },
+    {
+      "component_id": "COMP-STRUCT-POUTRE-DEMO",
+      "famille_id": "STRUCT",
+      "version": "0.1-demo",
+      "maturite": "EXPERIMENTAL",
+      "libelle_fr": "Poutre bois (démonstration)",
+      "interfaces": ["STRUCT/POTEAU-POUTRE (candidat, non dimensionné)"]
+    },
+    {
+      "component_id": "COMP-PLANCHER-PANNEAU-DEMO",
+      "famille_id": "PLANCHER",
+      "version": "0.1-demo",
+      "maturite": "EXPERIMENTAL",
+      "libelle_fr": "Panneau de plancher préfabriqué (démonstration)",
+      "interfaces": ["STRUCT/POUTRE-PLANCHER (candidat, non dimensionné)"]
+    },
+    {
+      "component_id": "COMP-ENV-PANNEAU-MUR-DEMO",
+      "famille_id": "ENVELOPPE",
+      "version": "0.1-demo",
+      "maturite": "EXPERIMENTAL",
+      "libelle_fr": "Panneau de façade 2D (démonstration)",
+      "interfaces": ["ENV/FACADE-PLANCHER (candidat, non dimensionné)"]
+    },
+    {
+      "component_id": "COMP-CLOISON-DEMO",
+      "famille_id": "CLOISON",
+      "version": "0.1-demo",
+      "maturite": "EXPERIMENTAL",
+      "libelle_fr": "Cloison non porteuse (démonstration)",
+      "interfaces": ["CLOISON/PLANCHER (candidat, non dimensionné)"]
+    },
+    {
+      "component_id": "COMP-TOITURE-PANNEAU-DEMO",
+      "famille_id": "TOITURE",
+      "version": "0.1-demo",
+      "maturite": "EXPERIMENTAL",
+      "libelle_fr": "Panneau de toiture (démonstration)",
+      "interfaces": ["TOIT/FACADE (candidat, non dimensionné)"]
+    },
+    {
+      "component_id": "COMP-MENU-FENETRE-120-DEMO",
+      "famille_id": "MENUISERIE",
+      "version": "0.1-demo",
+      "maturite": "PROTOTYPE",
+      "libelle_fr": "Fenêtre 1,20 × 1,20 m (démonstration)",
+      "interfaces": ["MENU/PAROI (candidat, non dimensionné)"]
+    },
+    {
+      "component_id": "COMP-MENU-PORTE-090-DEMO",
+      "famille_id": "MENUISERIE",
+      "version": "0.1-demo",
+      "maturite": "PROTOTYPE",
+      "libelle_fr": "Porte d'entrée 0,90 × 2,10 m (démonstration)",
+      "interfaces": ["MENU/PAROI (candidat, non dimensionné)"]
+    },
+    {
+      "component_id": "COMP-NOYAU-TECH-DEMO",
+      "famille_id": "NOYAU_TECHNIQUE",
+      "version": "0.1-demo",
+      "maturite": "EXPERIMENTAL",
+      "libelle_fr": "Noyau technique (démonstration)",
+      "interfaces": ["RESEAUX/NOYAU (candidat, non dimensionné)"]
+    }
+  ],
+  "sources": [
+    "08_COMPOSANTS/COMPONENT_MODEL.md",
+    "08_COMPOSANTS/component_schema.json",
+    "03_ANATOMIE_TECHNIQUE/ANATOMIE_v0.2.2.md"
+  ]
+}
