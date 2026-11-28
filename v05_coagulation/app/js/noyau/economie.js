@@ -32,13 +32,15 @@
         });
         continue;
       }
-      var montant = arrondi2(inst.quantite * pu.valeur);
+      var quantiteFacturee = (pu.unite === 'EUR/m2' && inst.surface_m2 != null) ? inst.surface_m2 : inst.quantite;
+      var uniteFacturee = (quantiteFacturee !== inst.quantite) ? 'm2' : inst.unite;
+      var montant = arrondi2(quantiteFacturee * pu.valeur);
       total = arrondi2(total + montant);
       lignes.push({
         component_id: inst.component_id,
         libelle_fr: inst.libelle_fr,
-        quantite: inst.quantite,
-        unite: inst.unite,
+        quantite: quantiteFacturee,
+        unite: uniteFacturee,
         prix_unitaire: pu.valeur,
         unite_prix: pu.unite,
         source_prix: pu.source,
@@ -54,7 +56,7 @@
       avertissement: (coutsDemo && coutsDemo.avertissement) || null,
       lignes: lignes,
       total_direct_demo: total,
-      note: 'Coût direct DEMO = Σ (quantité dérivée de la géométrie × prix unitaire fictif d\'archive).'
+      note: 'Coût direct DEMO = Σ (quantité facturée dérivée de la géométrie × prix unitaire fictif d\'archive). Les prix au m² sont appliqués à la surface dérivée, jamais à un nombre d\'unités (cohérence d\'unités, v0.5.1).'
     };
   }
 

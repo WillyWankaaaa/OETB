@@ -17,9 +17,22 @@
     t.proche(somme, m.economie.cout_direct.total_direct_demo, 0.01, 'total = somme des lignes');
   });
 
-  t.cas('Économie : coût direct du preset = 23 144,80 EUR DEMO (valeur de référence)', function () {
+  t.cas('Économie : coût direct du preset = 26 883,60 EUR DEMO (valeur de référence v0.5.1)', function () {
     var m = aux.construireModelePreset();
-    t.proche(m.economie.cout_direct.total_direct_demo, 23144.8, 0.01, 'coût direct de référence');
+    t.proche(m.economie.cout_direct.total_direct_demo, 26883.6, 0.01, 'coût direct de référence');
+  });
+
+  t.cas('Économie : cohérence d\'unités — prix au m² appliqués à la surface, pas aux unités (v0.5.1)', function () {
+    var m = aux.construireModelePreset();
+    var lignes = {};
+    for (var i = 0; i < m.economie.cout_direct.lignes.length; i++) {
+      lignes[m.economie.cout_direct.lignes[i].component_id] = m.economie.cout_direct.lignes[i];
+    }
+    t.egal(lignes['COMP-ENV-PANNEAU-MUR-DEMO'].quantite, 144, 'panneaux facturés en m² (surface dérivée), pas en 50 u');
+    t.egal(lignes['COMP-ENV-PANNEAU-MUR-DEMO'].unite, 'm2', 'unité facturée = m2');
+    t.proche(lignes['COMP-ENV-PANNEAU-MUR-DEMO'].montant, 3600, 0.01, '144 m² × 25 EUR/m²');
+    t.proche(lignes['COMP-CLOISON-DEMO'].quantite, 77.22, 0.01, 'cloisons facturées en m² de paroi');
+    t.proche(lignes['COMP-CLOISON-DEMO'].montant, 1544.4, 0.01, '77,22 m² × 20 EUR/m²');
   });
 
   t.cas('Économie : les cinq objets EX-20 présents, un seul en DEMO, les autres INCONNU', function () {
@@ -49,7 +62,7 @@
     var m1 = OETB.Modele.construire({ surface_demandee_m2: 120, niveaux: 1, travee_m: 3.6, profondeur_m: 3.6, chambres_souhaitees: 2 }, OETB.DONNEES);
     var m2 = OETB.Modele.construire({ surface_demandee_m2: 60, niveaux: 1, travee_m: 3.6, profondeur_m: 3.6, chambres_souhaitees: 1 }, OETB.DONNEES);
     t.vrai(m1.economie.cout_direct.total_direct_demo > m2.economie.cout_direct.total_direct_demo, 'coût croît avec la surface');
-    t.proche(m1.geometrie.surfaces.utile_calculee_m2.valeur, 138.996, 0.01, 'utile recalculé pour 120 m² (grille 4×3)');
+    t.proche(m1.geometrie.surfaces.utile_calculee_m2.valeur, 149.46, 0.01, 'utile recalculé pour 120 m² (grille 4×3)');
     t.egal(m1.geometrie.cellules_total, 12, '12 cellules pour 120 m²');
     t.egal(m2.geometrie.cellules_total, 6, '6 cellules pour 60 m²');
   });

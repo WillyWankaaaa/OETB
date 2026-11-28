@@ -12,6 +12,14 @@ Règles additionnelles pour toute IA reprenant le travail :
 - Les hypothèses de démonstration (épaisseurs, dimensions fabriquées, affectation d'espaces, prix) restent marquées DEMO/A_VÉRIFIER et ne quittent ce statut qu'avec une preuve typée (N-003).
 - Les prototypes historiques v0.1–v0.4 sont absents du dépôt à la date de cette livraison ; ne pas les réinventer, chercher les originaux (empreintes dans INVENTAIRE_ET_VERIFICATIONS_v0.3.md).
 
+## Mise à jour v0.5.1 — archives restaurées, vérification indépendante, CI
+
+- Les archives manquantes ont été **restaurées** (`SOURCES_ORIGINALES/ON_EST_TOUT_BIEN_WORK_HANDOFF/`, 34 fichiers + `PROMPT_MAITRE_ORIGINAL.txt`) et **vérifiées automatiquement** : 34/34 SHA-256 et tailles conformes à l'inventaire, testé à chaque exécution (`tests/cas/archives.test.js`).
+- La vérification indépendante du noyau a corrigé trois incohérences dimensionnelles de la 0.5.0 (surface utile, métré des cloisons, facturation des panneaux au m²) — détails et valeurs dans `v05_coagulation/docs/MATRICE_PROTOTYPES_et_VERIFICATION.md` §5 ; références V05-006/007/008 dans ETAT_ACTUEL.md.
+- Valeurs de référence FAMILLE 95 v0.5.1 : utile **100,82 m²** (NON_SATISFAIT honnête sur 90–100 : excès de granularité, bornes non ajustées), coût direct DEMO **26 883,60 €**, verdict inchangé (EXPLORATION, 2 blocages durs).
+- La CI GitHub Actions (`.github/workflows/tests.yml`) exécute les 57 tests à chaque push/pull request.
+- Pour toute reprise de fonction : consulter la matrice de coagulation (même doc, §3–4) avant d'écrire du code ; réintégrer par le modèle de données commun, avec statuts et tests.
+
 Le reste de ce fichier décrit la mission initiale, inchangée.
 
 ## Lecture initiale

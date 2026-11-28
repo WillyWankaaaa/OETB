@@ -26,12 +26,15 @@
     t.egal(g.aire_cellule_m2, 12.96, 'aire d\'une cellule 3,60 × 3,60');
   });
 
-  t.cas('Géométrie : surface utile inférieure à la brute et cohérente', function () {
+  t.cas('Géométrie : surface utile = brute − emprise des cloisons (cohérence dimensionnelle v0.5.1)', function () {
     var g = OETB.Geometrie.deriver(aux.entreesPreset(), D.trame, { limites: D.trame.limites });
     var s = g.surfaces;
     t.vrai(s.utile_calculee_m2.valeur < s.brute_cellules_m2.valeur, 'utile < brute');
     t.vrai(s.utile_calculee_m2.valeur > 0, 'utile > 0');
-    t.proche(s.utile_calculee_m2.valeur, 95.904, 0.001, 'utile = brute − cloisons');
+    t.proche(s.utile_calculee_m2.valeur, 100.82, 0.001, 'utile = 103,68 − 2,86 (emprise cloisons, intersections déduites)');
+    t.proche(s.parois_m2.cloisons_emprise_au_sol_m2, 2.86, 0.001, 'emprise des cloisons au sol (m², pas un volume)');
+    t.proche(s.parois_m2.cloisons, 77.22, 0.001, 'surface de paroi des cloisons (une face, m²)');
+    t.vrai(s.parois_m2.cloisons !== s.parois_m2.cloisons_emprise_au_sol_m2, 'paroi ≠ emprise : deux grandeurs distinctes tracées');
   });
 
   t.cas('Géométrie : emprise supérieure à l\'aire du niveau', function () {

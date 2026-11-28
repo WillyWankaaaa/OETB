@@ -1,0 +1,44 @@
+{
+  "project": "On est tout bien",
+  "handoff_version": "0.3-pre",
+  "date": "2026-09-26",
+  "core_principles": {
+    "safety_first": true,
+    "offline_core": true,
+    "paid_ai_required": false,
+    "versioned_rules": true,
+    "versioned_data": true,
+    "no_fake_certification": true,
+    "operator_simplicity": true,
+    "repairability": true
+  },
+  "provisional_grid_m": {
+    "fine": 0.1,
+    "plan": 0.3,
+    "rhythm": 0.6,
+    "bays": [
+      3.0,
+      3.6,
+      4.2
+    ]
+  },
+  "provisional_platform": {
+    "primary_structure": "post_beam_multi_material",
+    "envelope": "prefab_2d_independent",
+    "technical_core": "concentrated",
+    "internal_partitions": "mostly_non_loadbearing",
+    "production": "2d_dominant_3d_selective"
+  },
+  "statuses": [
+    "ETABLI",
+    "A_VERIFIER",
+    "EXPERIMENTAL",
+    "INACCEPTABLE"
+  ],
+  "configuration_states": [
+    "SERIE",
+    "A_VALIDER",
+    "EXPERIMENTAL",
+    "INCOMPATIBLE"
+  ]
+}

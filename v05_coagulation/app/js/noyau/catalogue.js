@@ -59,7 +59,7 @@
         composant_id: 'COMP-CLOISON-DEMO',
         quantite: parois.cloisons,
         unite: 'm2',
-        detail: 'Surface de cloisons intérieures'
+        detail: 'Surface de parois de cloisons intérieures (une face, intersections déduites)'
       },
       {
         composant_id: 'COMP-TOITURE-PANNEAU-DEMO',

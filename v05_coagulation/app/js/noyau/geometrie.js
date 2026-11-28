@@ -118,9 +118,12 @@
     var surfaceBrute = arrondi3(aireNiveau * niveaux);
 
     var longueurCloisonsParNiveau = arrondi3((cols - 1) * rows * p + (rows - 1) * cols * b);
-    var surfaceCloisons = arrondi3(longueurCloisonsParNiveau * ep.cloison * hauteurNiveau * niveaux);
+    var croisementsCloisonsParNiveau = (cols - 1) * (rows - 1);
+    var longueurCloisonsNetteParNiveau = arrondi3(longueurCloisonsParNiveau - croisementsCloisonsParNiveau * ep.cloison);
+    var cloisonsEmprise = arrondi3(longueurCloisonsNetteParNiveau * ep.cloison * niveaux);
+    var cloisonsParoi = arrondi3(longueurCloisonsNetteParNiveau * hauteurNiveau * niveaux);
 
-    var surfaceUtile = arrondi3(surfaceBrute - surfaceCloisons);
+    var surfaceUtile = arrondi3(surfaceBrute - cloisonsEmprise);
 
     var perimetreExt = arrondi3(2 * (L_ext + W_ext));
     var hauteurTotale = arrondi3(hauteurNiveau * niveaux + (niveaux - 1) * ep.plancher + ep.toiture);
@@ -165,12 +168,13 @@
         demandee_m2: { valeur: e.surface_demandee_m2, provenance: 'entrée programme' },
         brute_cellules_m2: { valeur: surfaceBrute, provenance: 'geometrie#' + version },
         emprise_m2: { valeur: emprise, provenance: 'geometrie#' + version },
-        utile_calculee_m2: { valeur: surfaceUtile, provenance: 'geometrie#' + version + ' (brute − cloisons)' },
+        utile_calculee_m2: { valeur: surfaceUtile, provenance: 'geometrie#' + version + ' (brute − emprise des cloisons)' },
         parois_m2: {
           murs_exterieurs: mursExt,
           ouvertures: ouvertures,
           murs_nets: mursNets,
-          cloisons: surfaceCloisons,
+          cloisons: cloisonsParoi,
+          cloisons_emprise_au_sol_m2: cloisonsEmprise,
           planchers: arrondi3(aireNiveau * niveaux),
           toiture: aireNiveau,
           provenance: 'geometrie#' + version

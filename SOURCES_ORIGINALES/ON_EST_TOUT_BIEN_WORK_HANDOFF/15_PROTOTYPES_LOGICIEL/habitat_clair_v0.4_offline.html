@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Habitat Clair — configurateur hors ligne v0.4</title>
+<style>
+:root{
+  --bg:#0b0f14; --panel:#121821; --panel2:#18212c; --panel3:#202b38;
+  --text:#f2f6f8; --muted:#9caab7; --line:#2a3745; --accent:#8fc5ff;
+  --good:#68d391; --warn:#f6c85f; --bad:#ff7d7d; --blue:#79b6e6;
+  --earth:#b9906a; --leaf:#75b987; --slate:#6c7885; --shadow:0 14px 50px #0000002a;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:linear-gradient(180deg,#0a0e13,#0d1219 55%,#0b0f14);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+header{
+  position:sticky;top:0;z-index:50;display:flex;justify-content:space-between;align-items:center;
+  gap:18px;padding:12px 18px;background:#0b0f14e9;backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line)
+}
+.brand{display:flex;gap:11px;align-items:center}
+.logo{width:34px;height:34px;border-radius:11px;background:linear-gradient(145deg,#8fc5ff,#6dd4a0);box-shadow:0 0 0 1px #ffffff14 inset}
+.brand h1{font-size:16px;margin:0}.brand p{font-size:11px;color:var(--muted);margin:2px 0 0}
+.top-actions{display:flex;gap:7px;align-items:center}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:5px 8px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);font-size:10px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--good)}
+button,.buttonlike{
+  background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:8px 10px
+}
+button:hover{border-color:#54677b}
+button.primary{background:#2f5f95;border-color:#477fb8}
+button.ghost{background:transparent}
+main{display:grid;grid-template-columns:340px minmax(0,1fr);gap:14px;max-width:1800px;margin:auto;padding:14px}
+.sidebar{
+  position:sticky;top:70px;max-height:calc(100vh - 84px);overflow:auto;
+  background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:12px;box-shadow:var(--shadow)
+}
+.section{
+  border:1px solid var(--line);border-radius:12px;margin-bottom:9px;overflow:hidden;background:#111821
+}
+.section summary{
+  list-style:none;padding:11px 12px;font-size:12px;font-weight:700;display:flex;justify-content:space-between;align-items:center;cursor:pointer
+}
+.section summary::-webkit-details-marker{display:none}
+.section summary span{color:var(--muted);font-size:10px;font-weight:500}
+.section-body{padding:2px 11px 11px}
+.control{margin:8px 0}
+label{display:flex;justify-content:space-between;gap:8px;font-size:10px;color:var(--muted);margin-bottom:5px}
+input,select,textarea{
+  width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 9px
+}
+input[type=range]{padding:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.hint{font-size:9px;color:#7f8d9a;line-height:1.4;margin-top:4px}
+.advanced-only{display:none}
+body.advanced .advanced-only{display:block}
+.workspace{min-width:0}
+.hero{
+  display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,.7fr);gap:12px;
+}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:12px;box-shadow:var(--shadow)}
+.viewport{position:relative;min-height:510px;overflow:hidden;background:radial-gradient(circle at 50% 30%,#17212c,#0f151d 65%,#0b1016)}
+.viewport canvas{width:100%;height:510px;display:block}
+.viewport-toolbar{
+  position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;z-index:2
+}
+.toolbar-group{display:flex;gap:6px;flex-wrap:wrap}
+.mini-btn{width:auto;padding:6px 8px;font-size:10px;background:#111821dd;backdrop-filter:blur(8px)}
+.summary h2{font-size:15px;margin:0 0 5px}
+.summary p{font-size:11px;color:var(--muted);line-height:1.5}
+.status-main{
+  margin-top:10px;border-radius:12px;padding:11px;border:1px solid var(--line);background:var(--panel2)
+}
+.status-title{font-size:12px;font-weight:800;display:flex;align-items:center;gap:8px}
+.status-text{font-size:10px;color:var(--muted);line-height:1.5;margin-top:5px}
+.signal{width:10px;height:10px;border-radius:50%}
+.signal.good{background:var(--good)}.signal.warn{background:var(--warn)}.signal.bad{background:var(--bad)}
+.checklist{margin-top:10px;display:grid;gap:6px}
+.check{
+  display:grid;grid-template-columns:18px 1fr auto;gap:8px;align-items:start;background:#111821;border:1px solid var(--line);border-radius:10px;padding:8px
+}
+.check b{font-size:10px}.check small{font-size:9px;color:var(--muted);line-height:1.35}
+.status-pill{padding:3px 6px;border-radius:999px;font-size:8px;border:1px solid var(--line);white-space:nowrap}
+.status-pill.good{color:var(--good)}.status-pill.warn{color:var(--warn)}.status-pill.bad{color:var(--bad)}
+.next-action{margin-top:10px;padding:10px;border-radius:10px;background:#172334;border:1px solid #2d4968;font-size:10px;line-height:1.45}
+.metrics{display:grid;grid-template-columns:repeat(6,minmax(95px,1fr));gap:8px;margin-top:12px}
+.metric{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px}
+.metric .v{font-size:17px;font-weight:800}.metric .l{font-size:9px;color:var(--muted);margin-top:3px}
+.navtabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 8px}
+.navtabs button{width:auto;font-size:10px;padding:7px 9px}
+.navtabs button.active{border-color:var(--accent);background:#203149}
+.tab{display:none}.tab.active{display:block}
+.tabgrid{display:grid;grid-template-columns:repeat(3,minmax(220px,1fr));gap:9px}
+h3{font-size:12px;margin:2px 0 8px}
+p,li{font-size:10px;line-height:1.5;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:9px}
+th,td{padding:7px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600}
+code{background:#0d131a;border:1px solid #25303c;padding:2px 4px;border-radius:4px}
+.callout{padding:10px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);font-size:10px;line-height:1.45}
+.callout strong{color:var(--text)}
+.legend{display:flex;gap:8px;flex-wrap:wrap;font-size:9px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px}
+.scoreline{display:flex;align-items:center;gap:8px;margin:6px 0}
+.bar{height:7px;flex:1;background:#0e141b;border-radius:999px;overflow:hidden;border:1px solid #26323e}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--bad),var(--warn),var(--good))}
+.swatches{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.swatch{height:70px;border-radius:9px;border:1px solid #ffffff20;display:flex;align-items:flex-end;padding:6px;font-size:8px;text-shadow:0 1px 3px #000}
+.file-row{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.footer-note{max-width:1800px;margin:auto;padding:0 14px 18px;color:#7e8c98;font-size:9px;line-height:1.5}
+@media(max-width:1150px){
+  main{grid-template-columns:1fr}.sidebar{position:static;max-height:none}.hero{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:720px){.metrics{grid-template-columns:repeat(2,1fr)}.tabgrid,.grid2{grid-template-columns:1fr}.top-actions .badge{display:none}}
+@media print{
+  header,.sidebar,.navtabs,.viewport-toolbar,.top-actions,.advanced-only{display:none!important}
+  body{background:white;color:black}main{display:block}.card,.metric,.check,.callout{background:white;border-color:#bbb;box-shadow:none}
+  p,li,.summary p,.status-text,.check small,.metric .l{color:#555}
+}
+</style>
+</head>
+<body class="">
+<header>
+  <div class="brand">
+    <div class="logo"></div>
+    <div><h1>Habitat Clair</h1><p>Concevoir d’abord quelque chose qui tient la route.</p></div>
+  </div>
+  <div class="top-actions">
+    <span class="badge"><i class="dot"></i>Hors ligne · sans IA · données locales</span>
+    <button id="toggleAdvanced" class="ghost">Mode avancé</button>
+    <button id="saveProject">Sauver</button>
+    <button id="exportProject" class="primary">Exporter le dossier</button>
+  </div>
+</header>
+
+<main>
+<aside class="sidebar">
+  <div class="callout" style="margin-bottom:10px">
+    <strong>Mode débutant actif.</strong><br>
+    Le logiciel te montre d’abord les choix qui changent vraiment le projet. Les calculs restent des calculs de prototype : quand une validation professionnelle est nécessaire, l’interface le dit explicitement.
+  </div>
+
+  <details class="section" open>
+    <summary>1. Besoin <span>qui va habiter ici ?</span></summary>
+    <div class="section-body">
+      <div class="grid2">
+        <div class="control"><label>Type</label><select id="typology">
+          <option value="compact">Maison compacte</option><option value="family" selected>Maison familiale</option>
+          <option value="patio">Maison patio</option><option value="town">Maison de ville</option>
+          <option value="row">Maison mitoyenne</option><option value="collective">Petit collectif</option>
+        </select></div>
+        <div class="control"><label>Habitants</label><input id="people" type="number" min="1" max="50" value="4"></div>
+      </div>
+      <div class="grid2">
+        <div class="control"><label>Surface intérieure</label><input id="area" type="number" min="20" max="1500" step="5" value="95"></div>
+        <div class="control"><label>Niveaux</label><input id="levels" type="number" min="1" max="8" value="2"></div>
+      </div>
+      <div class="control"><label>Priorité générale</label><select id="priority">
+        <option value="balanced" selected>Équilibre coût / durabilité</option>
+        <option value="cost">Coût minimal</option><option value="durability">Durée de vie</option>
+        <option value="maintenance">Maintenance minimale</option><option value="eco">Impact réduit</option>
+      </select></div>
+    </div>
+  </details>
+
+  <details class="section" open>
+    <summary>2. Système constructif <span>la base fiable</span></summary>
+    <div class="section-body">
+      <div class="grid2">
+        <div class="control"><label>Structure</label><select id="structure">
+          <option value="wood" selected>Bois</option><option value="steel">Acier</option><option value="concrete">Béton / hybride</option>
+        </select></div>
+        <div class="control"><label>Trame</label><select id="grid">
+          <option value="2.4">2,40 m</option><option value="3" selected>3,00 m</option><option value="3.6">3,60 m</option><option value="4">4,00 m</option>
+        </select></div>
+      </div>
+      <div class="control"><label>Paroi / remplissage</label><select id="infill">
+        <option value="woodfiber">Ossature + fibre de bois</option>
+        <option value="straw">Paille</option>
+        <option value="earthstraw" selected>Terre-paille / torchis industrialisé</option>
+        <option value="hemp">Chanvre</option>
+        <option value="masonry">Maçonnerie</option>
+      </select><div class="hint">Le prix final dépend autant du temps de pose que de la matière.</div></div>
+      <div class="grid2">
+        <div class="control"><label>Toiture</label><select id="roof">
+          <option value="gable" selected>Deux pans</option><option value="mono">Mono-pente</option><option value="flat">Plate</option><option value="hip">Quatre pans</option>
+        </select></div>
+        <div class="control"><label>Couverture</label><select id="roofmat">
+          <option value="slate" selected>Ardoise</option><option value="tile">Tuile</option><option value="zinc">Zinc</option><option value="steel">Bac acier</option>
+        </select></div>
+      </div>
+      <div class="advanced-only">
+        <div class="grid2">
+          <div class="control"><label>Climat</label><select id="climate">
+            <option value="continental" selected>Continental</option><option value="oceanic">Océanique</option><option value="med">Méditerranéen</option><option value="mountain">Montagne</option>
+          </select></div>
+          <div class="control"><label>Orientation</label><select id="orientation">
+            <option value="N">Nord</option><option value="E">Est</option><option value="S" selected>Sud</option><option value="W">Ouest</option>
+          </select></div>
+        </div>
+        <div class="control"><label>Protection à l’eau / débords</label><input id="weatherProtection" type="range" min="0" max="10" value="8"></div>
+      </div>
+    </div>
+  </details>
+
+  <details class="section" open>
+    <summary>3. Production <span>faire simple et répétable</span></summary>
+    <div class="section-body">
+      <div class="control"><label>Mode de fabrication</label><select id="production">
+        <option value="kit">Kit</option><option value="2d" selected>Panneaux 2D</option><option value="hybrid">Panneaux + noyau 3D</option><option value="3d">Modules 3D</option>
+      </select></div>
+      <div class="grid2">
+        <div class="control"><label>Main-d’œuvre €/h</label><input id="laborRate" type="number" min="0" max="250" value="32"></div>
+        <div class="control"><label>Transport €</label><input id="transportBase" type="number" min="0" max="50000" step="100" value="1800"></div>
+      </div>
+      <div class="advanced-only">
+        <div class="grid2">
+          <div class="control"><label>Frais usine %</label><input id="factoryOverhead" type="number" min="0" max="100" value="12"></div>
+          <div class="control"><label>Aléas %</label><input id="contingency" type="number" min="0" max="50" value="8"></div>
+        </div>
+      </div>
+      <button id="optimizeCost">Comparer automatiquement les combinaisons</button>
+    </div>
+  </details>
+
+  <details class="section">
+    <summary>4. Vie quotidienne <span>entretien & culture</span></summary>
+    <div class="section-body">
+      <div class="grid2">
+        <div class="control"><label>Balcon cultivable m²</label><input id="balcony" type="number" min="0" max="200" step=".5" value="6"></div>
+        <div class="control"><label>Toit cultivable m²</label><input id="roofgrow" type="number" min="0" max="1000" value="0"></div>
+      </div>
+      <div class="grid2">
+        <div class="control"><label>Fenêtres m²</label><input id="windowgrow" type="number" min="0" max="100" step=".5" value="2"></div>
+        <div class="control"><label>Intérieur m²</label><input id="indoorgrow" type="number" min="0" max="100" step=".5" value="1"></div>
+      </div>
+      <div class="control"><label>Priorité facilité d’entretien</label><input id="maintenancePriority" type="range" min="0" max="10" value="10"></div>
+    </div>
+  </details>
+
+  <details class="section">
+    <summary>5. Expression architecturale <span>optionnelle, après le reste</span></summary>
+    <div class="section-body">
+      <div class="grid2">
+        <div class="control"><label>Façade</label><select id="facade">
+          <option value="render" selected>Enduit</option><option value="wood">Bois</option><option value="brick">Brique</option><option value="slate">Ardoise</option><option value="mixed">Mixte</option>
+        </select></div>
+        <div class="control"><label>Inspiration</label><select id="style">
+          <option value="neutral" selected>Neutre / fonctionnel</option><option value="regional">Régionale française</option>
+          <option value="japan">Japon</option><option value="india">Inde</option><option value="med">Méditerranée</option>
+        </select></div>
+      </div>
+      <div class="control"><label>Niveau de détail décoratif</label><input id="ornament" type="range" min="0" max="10" value="3"></div>
+      <div class="advanced-only">
+        <div class="control"><label>Couche symbolique facultative</label><select id="symbolic">
+          <option value="none" selected>Aucune</option><option value="feng">Feng shui</option><option value="vastu">Vastu</option><option value="sacred">Géométrie symbolique</option>
+        </select></div>
+      </div>
+      <div class="hint">Cette section ne peut jamais compenser un problème de structure, d’eau, de feu ou de maintenance.</div>
+    </div>
+  </details>
+</aside>
+
+<section class="workspace">
+  <div class="hero">
+    <div class="card viewport">
+      <div class="viewport-toolbar">
+        <div class="toolbar-group">
+          <button class="mini-btn viewMode active" data-v="house">Maison</button>
+          <button class="mini-btn viewMode" data-v="structure">Structure</button>
+          <button class="mini-btn viewMode" data-v="maintenance">Maintenance</button>
+          <button class="mini-btn viewMode" data-v="grow">Cultures</button>
+        </div>
+        <div class="toolbar-group">
+          <button class="mini-btn" id="rotateLeft">↶</button>
+          <button class="mini-btn" id="rotateRight">↷</button>
+          <button class="mini-btn" id="zoomOut">−</button>
+          <button class="mini-btn" id="zoomIn">+</button>
+        </div>
+      </div>
+      <canvas id="scene" width="1200" height="650"></canvas>
+    </div>
+
+    <div class="card summary">
+      <h2>Est-ce que ce projet tient la route ?</h2>
+      <p>Le logiciel distingue ce qu’il peut contrôler seul de ce qui doit être vérifié par un professionnel avant construction.</p>
+      <div class="status-main">
+        <div class="status-title"><i id="overallSignal" class="signal warn"></i><span id="overallTitle">Projet à vérifier</span></div>
+        <div id="overallText" class="status-text"></div>
+      </div>
+      <div id="coreChecks" class="checklist"></div>
+      <div id="nextAction" class="next-action"></div>
+    </div>
+  </div>
+
+  <div class="metrics">
+    <div class="metric"><div class="v" id="mCost">—</div><div class="l">Coût prototype</div></div>
+    <div class="metric"><div class="v" id="mCostM2">—</div><div class="l">Coût / m²</div></div>
+    <div class="metric"><div class="v" id="mMaterial">—</div><div class="l">Part matériaux</div></div>
+    <div class="metric"><div class="v" id="mLabor">—</div><div class="l">Heures de pose</div></div>
+    <div class="metric"><div class="v" id="mMaint">—</div><div class="l">Entretien / an indic.</div></div>
+    <div class="metric"><div class="v" id="mGrow">—</div><div class="l">Potentiel cultures</div></div>
+  </div>
+
+  <div class="navtabs">
+    <button class="active" data-tab="reliability">Fiabilité</button>
+    <button data-tab="costs">Coûts</button>
+    <button data-tab="maintenanceTab">Maintenance</button>
+    <button data-tab="productionTab">Production usine</button>
+    <button data-tab="gardenTab">Culture urbaine</button>
+    <button data-tab="styleTab">Style</button>
+    <button data-tab="updatesTab">Données & mises à jour</button>
+  </div>
+
+  <div id="reliability" class="tab active">
+    <div class="tabgrid">
+      <div class="card">
+        <h3>Règles du moteur</h3>
+        <div class="callout"><strong>Vert</strong> = compatible avec les règles internes du prototype. <strong>Orange</strong> = décision possible mais validation externe requise. <strong>Rouge</strong> = configuration hors domaine, production bloquée.</div>
+        <table style="margin-top:8px"><thead><tr><th>Point</th><th>État</th><th>Pourquoi</th></tr></thead><tbody id="rulesBody"></tbody></table>
+      </div>
+      <div class="card">
+        <h3>Ce que le logiciel ne prétend pas savoir</h3>
+        <ul>
+          <li>Il ne certifie pas la résistance réelle de la structure.</li>
+          <li>Il ne remplace pas une étude de sol, feu, thermique, acoustique ou étanchéité.</li>
+          <li>Il ne déclare pas une maison conforme à une réglementation locale.</li>
+          <li>Il peut en revanche empêcher des combinaisons connues comme incompatibles dans sa propre plateforme.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Dossier à réunir avant fabrication</h3>
+        <div id="validationDocs"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="costs" class="tab">
+    <div class="tabgrid">
+      <div class="card"><h3>Décomposition</h3><table><tbody id="costBreakdown"></tbody></table></div>
+      <div class="card"><h3>Pourquoi ce prix ?</h3><p id="costExplain"></p><div class="scoreline"><span style="font-size:9px">Matière</span><div class="bar"><i id="materialBar"></i></div></div><div class="scoreline"><span style="font-size:9px">Travail</span><div class="bar"><i id="laborBar"></i></div></div></div>
+      <div class="card"><h3>Comparaison matériaux</h3><table><thead><tr><th>Paroi</th><th>Matière</th><th>Pose</th><th>Total modèle</th></tr></thead><tbody id="compareBody"></tbody></table></div>
+    </div>
+  </div>
+
+  <div id="maintenanceTab" class="tab">
+    <div class="tabgrid">
+      <div class="card"><h3>Principe</h3><p>Une maison fiable n’est pas seulement une maison qui ne casse pas : c’est une maison où l’on peut accéder à ce qui casse sans démolir le reste.</p><div id="maintSummary" class="callout"></div></div>
+      <div class="card"><h3>Accès et remplacement</h3><table><thead><tr><th>Système</th><th>Accès</th><th>Remplacement</th></tr></thead><tbody id="maintBody"></tbody></table></div>
+      <div class="card"><h3>Points à inspecter</h3><ul id="inspectList"></ul></div>
+    </div>
+  </div>
+
+  <div id="productionTab" class="tab">
+    <div class="tabgrid">
+      <div class="card"><h3>Ordre usine</h3><ol id="factorySteps"></ol></div>
+      <div class="card"><h3>Nomenclature</h3><table><thead><tr><th>Réf.</th><th>Élément</th><th>Qté</th></tr></thead><tbody id="bomBody"></tbody></table></div>
+      <div class="card"><h3>Philosophie “pizza de qualité”</h3><p>Une base normalisée et contrôlée, puis des variantes. On standardise les interfaces, les dimensions, les passages techniques et les contrôles qualité ; on personnalise la taille, l’usage, la façade et les finitions.</p></div>
+    </div>
+  </div>
+
+  <div id="gardenTab" class="tab">
+    <div class="tabgrid">
+      <div class="card"><h3>Ce que tu peux réellement produire</h3><div id="gardenSummary" class="callout"></div></div>
+      <div class="card"><h3>Où cultiver</h3><table><thead><tr><th>Zone</th><th>Cultures</th><th>Contrainte</th></tr></thead><tbody id="plantsBody"></tbody></table></div>
+      <div class="card"><h3>Règle de prudence</h3><p>Une toiture productive n’est jamais “gratuite” structurellement : substrat humide, eau, vent, accès et garde-corps doivent être dimensionnés. Le logiciel le classe donc automatiquement en validation externe.</p></div>
+    </div>
+  </div>
+
+  <div id="styleTab" class="tab">
+    <div class="tabgrid">
+      <div class="card"><h3>Palette</h3><div id="swatches" class="swatches"></div></div>
+      <div class="card"><h3>Expression</h3><p id="styleText"></p></div>
+      <div class="card"><h3>Principe</h3><p>Le décor est une couche rapportée. Il ne doit pas compliquer l’accès aux réseaux, fragiliser l’enveloppe ni imposer un composant coûteux sans bénéfice clair.</p></div>
+    </div>
+  </div>
+
+  <div id="updatesTab" class="tab">
+    <div class="tabgrid">
+      <div class="card">
+        <h3>Ajouter une fiche de mise à jour</h3>
+        <div class="control"><label>Clé</label><input id="updateKey" placeholder="ex. infill.earthstraw.material_eur_m2"></div>
+        <div class="grid2">
+          <div class="control"><label>Valeur</label><input id="updateValue" type="number" step=".01"></div>
+          <div class="control"><label>Unité</label><input id="updateUnit" placeholder="€/m², h/m²..."></div>
+        </div>
+        <div class="control"><label>Source</label><input id="updateSource" placeholder="devis, fournisseur, mesure atelier..."></div>
+        <div class="control"><label>Note</label><textarea id="updateNote" rows="3"></textarea></div>
+        <button id="applyUpdate" class="primary">Appliquer et recalculer</button>
+      </div>
+      <div class="card">
+        <h3>Importer / exporter la base</h3>
+        <input id="packFile" type="file" accept=".json,application/json">
+        <div class="file-row" style="margin-top:8px"><button id="importPack">Importer JSON</button><button id="exportDatabase">Exporter la base</button></div>
+        <p>La base locale garde les prix et temps de pose entre les sessions. Un export JSON régulier sert de sauvegarde.</p>
+      </div>
+      <div class="card">
+        <h3>Qualité des données</h3>
+        <p>Les valeurs livrées avec le prototype sont des valeurs de démonstration. Une donnée devient réellement utile quand tu ajoutes sa source, sa date et son contexte.</p>
+        <div id="dataQuality" class="callout"></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:9px"><h3>Historique</h3><table><thead><tr><th>Date</th><th>Clé</th><th>Valeur</th><th>Source</th><th>Note</th></tr></thead><tbody id="historyBody"></tbody></table></div>
+  </div>
+</section>
+</main>
+
+<div class="footer-note">
+  Habitat Clair est un outil de conception et de préparation industrielle. Le statut “compatible avec le moteur” ne signifie jamais “certifié conforme”. Une production réelle doit s’appuyer sur des règles d’ingénierie et réglementaires validées, versionnées et traçables.
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const money=n=>new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR",maximumFractionDigits:0}).format(n);
+const INPUTS=["typology","people","area","levels","priority","structure","grid","infill","roof","roofmat","climate","orientation","weatherProtection","production","laborRate","transportBase","factoryOverhead","contingency","balcony","roofgrow","windowgrow","indoorgrow","maintenancePriority","facade","style","ornament","symbolic"];
+const NUM=new Set(["people","area","levels","grid","weatherProtection","laborRate","transportBase","factoryOverhead","contingency","balcony","roofgrow","windowgrow","indoorgrow","maintenancePriority","ornament"]);
+const DEFAULT_DB={
+  version:"0.4-demo",
+  infill:{
+    woodfiber:{material_eur_m2:42,labor_h_m2:.65,maintenance_eur_m2_y:.5,eco_index:72},
+    straw:{material_eur_m2:22,labor_h_m2:.85,maintenance_eur_m2_y:.45,eco_index:88},
+    earthstraw:{material_eur_m2:18,labor_h_m2:1.10,maintenance_eur_m2_y:.35,eco_index:92},
+    hemp:{material_eur_m2:38,labor_h_m2:.95,maintenance_eur_m2_y:.40,eco_index:86},
+    masonry:{material_eur_m2:58,labor_h_m2:.75,maintenance_eur_m2_y:.55,eco_index:55}
+  },
+  facade:{
+    render:{material_eur_m2:28,labor_h_m2:.55,maintenance_eur_m2_y:.65},
+    wood:{material_eur_m2:44,labor_h_m2:.65,maintenance_eur_m2_y:1.20},
+    brick:{material_eur_m2:62,labor_h_m2:.95,maintenance_eur_m2_y:.35},
+    slate:{material_eur_m2:78,labor_h_m2:1.10,maintenance_eur_m2_y:.45},
+    mixed:{material_eur_m2:52,labor_h_m2:.80,maintenance_eur_m2_y:.65}
+  },
+  roofmat:{
+    slate:{material_eur_m2:68,labor_h_m2:1.05,maintenance_eur_m2_y:.45},
+    tile:{material_eur_m2:46,labor_h_m2:.75,maintenance_eur_m2_y:.45},
+    zinc:{material_eur_m2:76,labor_h_m2:.85,maintenance_eur_m2_y:.35},
+    steel:{material_eur_m2:32,labor_h_m2:.42,maintenance_eur_m2_y:.55}
+  },
+  structure:{
+    wood:{material_eur_m2:145,labor_h_m2:1.20,maintenance_eur_m2_y:.40},
+    steel:{material_eur_m2:165,labor_h_m2:1.00,maintenance_eur_m2_y:.45},
+    concrete:{material_eur_m2:178,labor_h_m2:1.10,maintenance_eur_m2_y:.30}
+  },
+  production:{
+    kit:{factory_eur_m2:95,labor_factor:1.25},
+    "2d":{factory_eur_m2:145,labor_factor:.90},
+    hybrid:{factory_eur_m2:195,labor_factor:.72},
+    "3d":{factory_eur_m2:270,labor_factor:.58}
+  }
+};
+function clone(x){return JSON.parse(JSON.stringify(x))}
+function loadDB(){try{return JSON.parse(localStorage.getItem("habitat-clair-db-v04")||"null")||clone(DEFAULT_DB)}catch(e){return clone(DEFAULT_DB)}}
+function loadHistory(){try{return JSON.parse(localStorage.getItem("habitat-clair-history-v04")||"[]")}catch(e){return[]}}
+let DB=loadDB(),HISTORY=loadHistory(),sceneMode="house",rotation=38,zoom=1;
+function saveDB(){localStorage.setItem("habitat-clair-db-v04",JSON.stringify(DB));localStorage.setItem("habitat-clair-history-v04",JSON.stringify(HISTORY))}
+function state(){const s={};for(const id of INPUTS){let v=$(id).value;if(NUM.has(id))v=Number(v);s[id]=v}return s}
+function setPath(obj,path,value){const p=path.split(".");let c=obj;for(let i=0;i<p.length-1;i++){if(!c[p[i]]||typeof c[p[i]]!=="object")c[p[i]]={};c=c[p[i]]}c[p[p.length-1]]=value}
+function mergeDeep(t,s,prefix="",source="pack"){for(const[k,v]of Object.entries(s||{})){const p=prefix?prefix+"."+k:k;if(v&&typeof v==="object"&&!Array.isArray(v)){if(!t[k]||typeof t[k]!=="object")t[k]={};mergeDeep(t[k],v,p,source)}else{t[k]=v;HISTORY.unshift({date:new Date().toISOString(),key:p,value:v,source,note:"Import pack JSON"})}}}
+function derive(s){
+  const cell=s.grid*s.grid,cells=Math.ceil(s.area/cell),per=Math.ceil(cells/s.levels);
+  let cols=Math.max(2,Math.ceil(Math.sqrt(per*1.35))),rows=Math.ceil(per/cols);
+  if(s.typology==="town"||s.typology==="row"){cols=Math.max(2,Math.ceil(Math.sqrt(per)));rows=Math.ceil(per/cols)}
+  const wallArea=s.area*1.35,roofArea=(s.area/s.levels)*(s.roof==="flat"?1.02:s.roof==="hip"?1.22:1.15);
+  const growArea=s.balcony+s.roofgrow+s.windowgrow*.7+s.indoorgrow*.8;
+  return{cell,cells,per,cols,rows,wallArea,roofArea,growArea}
+}
+function detailedCost(s,d){
+  const inf=DB.infill[s.infill]||DEFAULT_DB.infill[s.infill],fac=DB.facade[s.facade]||DEFAULT_DB.facade[s.facade],roo=DB.roofmat[s.roofmat]||DEFAULT_DB.roofmat[s.roofmat],str=DB.structure[s.structure]||DEFAULT_DB.structure[s.structure],prod=DB.production[s.production]||DEFAULT_DB.production[s.production];
+  const materials=s.area*str.material_eur_m2+d.wallArea*inf.material_eur_m2+d.wallArea*.72*fac.material_eur_m2+d.roofArea*roo.material_eur_m2;
+  const laborHours=(s.area*str.labor_h_m2+d.wallArea*inf.labor_h_m2+d.wallArea*.72*fac.labor_h_m2+d.roofArea*roo.labor_h_m2)*prod.labor_factor;
+  const labor=laborHours*s.laborRate,factory=s.area*prod.factory_eur_m2,grow=s.balcony*180+s.roofgrow*220+s.windowgrow*90+s.indoorgrow*120,ornament=s.area*s.ornament*6;
+  const direct=materials+labor+factory+s.transportBase+grow+ornament,overhead=direct*(s.factoryOverhead/100),cont=(direct+overhead)*(s.contingency/100),total=direct+overhead+cont;
+  const maint=d.wallArea*(inf.maintenance_eur_m2_y+fac.maintenance_eur_m2_y*.72)+d.roofArea*roo.maintenance_eur_m2_y+s.area*str.maintenance_eur_m2_y;
+  return{materials,labor,laborHours,factory,transport:s.transportBase,grow,ornament,overhead,cont,total,maint}
+}
+function rules(s,d){
+  const R=[]; const push=(group,name,status,why,doc)=>R.push({group,name,status,why,doc});
+  const ppa=s.area/s.people;
+  push("usage","Surface / habitant",ppa<14?"bad":ppa<18?"warn":"good",`${ppa.toFixed(1)} m²/personne. Sous 14 m²/personne, le prototype considère la configuration trop contrainte.`,"programme d’usage");
+  const maxLevels=s.structure==="wood"?2:s.structure==="steel"?4:5;
+  push("structure","Hauteur / structure",s.levels>maxLevels?"bad":s.levels>2?"warn":"good",`${s.levels} niveau(x). Domaine interne simplifié : ${maxLevels} max pour cette structure avant étude spéciale.`,"note de calcul structure");
+  push("structure","Portées de trame",s.grid>4?"bad":s.grid>3.6?"warn":"good",`Trame ${s.grid.toFixed(1)} m. Plus la portée augmente, plus les sections et assemblages deviennent sensibles.`,"note de calcul structure");
+  const moistureSensitive=["straw","earthstraw","hemp"].includes(s.infill);
+  const moistureStatus=moistureSensitive&&s.weatherProtection<6?"bad":moistureSensitive&&s.weatherProtection<8?"warn":"good";
+  push("water","Protection de la paroi",moistureStatus,moistureSensitive?`Paroi sensible à l’humidité : niveau de protection ${s.weatherProtection}/10.`:"Paroi moins sensible à l’humidité dans ce modèle.","détails d’étanchéité + hygrothermie");
+  push("water","Toiture végétalisée / productive",s.roofgrow<=0?"good":s.roofgrow<20?"warn":"warn",s.roofgrow>0?`${s.roofgrow} m² de culture en toiture : charge humide, eau, vent et garde-corps à calculer.`:"Aucune charge de culture en toiture.","calcul charges toiture");
+  push("fire","Sécurité incendie","warn","Le prototype ne calcule pas les performances feu des parois, assemblages ni évacuations.","étude incendie / classement systèmes");
+  push("thermal","Thermique / ventilation","warn","Le prototype ne dimensionne ni isolation réglementaire ni ventilation réelle.","étude thermique + ventilation");
+  push("ground","Sol / fondations","warn","Aucune donnée géotechnique n’est fournie : les fondations ne peuvent pas être validées ici.","étude de sol / fondations");
+  push("maintenance","Accès aux réseaux",s.maintenancePriority>=8?"good":s.maintenancePriority>=5?"warn":"bad",`Priorité maintenance ${s.maintenancePriority}/10. Le système suppose des réseaux accessibles et des éléments remplaçables.`,"plan maintenance / accès");
+  push("production","Transport modules",s.production==="3d"&&s.grid>3.6?"bad":"good",s.production==="3d"&&s.grid>3.6?"Module 3D + grande trame : transport potentiellement hors gabarit standard.":"Pas de conflit logistique simple détecté.","plan transport / levage");
+  return R
+}
+function overall(R){
+  const bad=R.filter(r=>r.status==="bad"),warn=R.filter(r=>r.status==="warn");
+  if(bad.length)return{status:"bad",title:"Production bloquée dans le moteur",text:`${bad.length} point(s) sont hors du domaine prévu. Corrige-les avant d’aller plus loin.`,next:`Commence par : ${bad[0].name} — ${bad[0].why}`};
+  if(warn.length)return{status:"warn",title:"Concept cohérent, validations externes requises",text:`Le moteur ne voit pas d’incompatibilité bloquante, mais ${warn.length} point(s) doivent être vérifiés avant construction réelle.`,next:`Prochaine étape utile : réunir ${warn[0].doc}.`};
+  return{status:"good",title:"Compatible avec le domaine interne",text:"Aucune incompatibilité interne détectée. Cela ne vaut toujours pas certification réglementaire ou ingénierie réelle.",next:"Tu peux maintenant figer cette variante et lancer les études externes."}
+}
+function coreChecks(R){
+  const groups=[
+    ["Structure","structure"],["Eau / humidité","water"],["Incendie","fire"],["Thermique / air","thermal"],["Sol / fondations","ground"],["Maintenance","maintenance"]
+  ];
+  return groups.map(([label,g])=>{
+    const a=R.filter(r=>r.group===g);let st=a.some(r=>r.status==="bad")?"bad":a.some(r=>r.status==="warn")?"warn":"good";
+    const text=st==="good"?"Règles internes satisfaites.":st==="warn"?"Validation professionnelle nécessaire.":"Configuration bloquante.";
+    return{label,st,text}
+  })
+}
+function bom(s,d){
+  return[
+    ["STR-P","Poteaux",Math.ceil(d.cells*.75+4)],["STR-B","Poutres / solives",Math.ceil(d.cells*1.35)],
+    ["FLR-P","Panneaux plancher",d.cells],["FAC-P","Panneaux façade",Math.ceil((d.cols+d.rows)*4*s.levels)],
+    ["INF-"+s.infill.toUpperCase(),"Paroi / remplissage",Math.ceil(d.wallArea)],["ROO-"+s.roofmat.toUpperCase(),"Couverture",Math.ceil(d.roofArea)],
+    ["CORE-M","Noyau technique",s.typology==="collective"?Math.max(1,Math.ceil(s.people/5)):1]
+  ]
+}
+function plants(s){
+  const sun=s.orientation==="S"?"fort":["E","W"].includes(s.orientation)?"moyen":"faible";const out=[];
+  if(s.windowgrow>0)out.push(["Fenêtres",sun==="fort"?"aromatiques, fraises":"persil, menthe, feuilles","Lumière variable"]);
+  if(s.balcony>0)out.push(["Balcon",sun==="fort"?"tomates cerises, haricots, aromatiques":"salades, radis, fraises","Arrosage + vent"]);
+  if(s.roofgrow>0)out.push(["Toiture","cultures en bacs / sacs","Charge, eau, garde-corps"]);
+  if(s.indoorgrow>0)out.push(["Intérieur","micro-pousses, aromatiques","Ventilation + lumière"]);
+  return out
+}
+function compareInfills(s,d){
+  return Object.keys(DB.infill).map(k=>{
+    const test={...s,infill:k};const c=detailedCost(test,d);return[k,DB.infill[k].material_eur_m2,DB.infill[k].labor_h_m2,c.total]
+  }).sort((a,b)=>a[3]-b[3])
+}
+function project(x,y,z,cx,cy,scale,a){
+  const xr=x*Math.cos(a)-y*Math.sin(a),yr=x*Math.sin(a)+y*Math.cos(a);return[cx+xr*scale,cy+yr*scale*.52-z*scale*.82]
+}
+function poly(ctx,pts,fill,stroke="#ffffff18"){ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle=stroke;ctx.stroke()}
+function renderScene(s,d){
+  const c=$("scene"),ctx=c.getContext("2d"),W=c.width,H=c.height;ctx.clearRect(0,0,W,H);
+  const grd=ctx.createLinearGradient(0,0,0,H);grd.addColorStop(0,"#17212c");grd.addColorStop(1,"#0c1218");ctx.fillStyle=grd;ctx.fillRect(0,0,W,H);
+  const a=rotation*Math.PI/180,scale=31*zoom,cx=W*.5,cy=H*.66;
+  // ground
+  const gp=[project(-12,-10,0,cx,cy,scale,a),project(12,-10,0,cx,cy,scale,a),project(12,10,0,cx,cy,scale,a),project(-12,10,0,cx,cy,scale,a)];
+  poly(ctx,gp,"#18251d","#2c4a37");
+  const totalW=d.cols*s.grid,totalD=d.rows*s.grid,levelH=2.75;
+  const wallCol=sceneMode==="structure"?"#26313b":sceneMode==="maintenance"?"#294157":sceneMode==="grow"?"#263a2e":"#d6c9b8";
+  const sideCol=sceneMode==="structure"?"#202a33":sceneMode==="maintenance"?"#233647":sceneMode==="grow"?"#203127":"#afa290";
+  for(let lv=0;lv<s.levels;lv++){
+    const z=lv*levelH,x=-totalW/2,y=-totalD/2,w=totalW,h=totalD;
+    const p1=project(x,y,z,cx,cy,scale,a),p2=project(x+w,y,z,cx,cy,scale,a),p3=project(x+w,y+h,z,cx,cy,scale,a),p4=project(x,y+h,z,cx,cy,scale,a);
+    const q1=project(x,y,z+levelH,cx,cy,scale,a),q2=project(x+w,y,z+levelH,cx,cy,scale,a),q3=project(x+w,y+h,z+levelH,cx,cy,scale,a),q4=project(x,y+h,z+levelH,cx,cy,scale,a);
+    poly(ctx,[p1,p2,q2,q1],wallCol);poly(ctx,[p2,p3,q3,q2],sideCol);poly(ctx,[p3,p4,q4,q3],"#8e8274");
+    if(sceneMode==="structure"){
+      ctx.strokeStyle="#8fc5ff";ctx.lineWidth=2;
+      for(let i=0;i<=d.cols;i++){const xx=x+i*s.grid;const b=project(xx,y,z,cx,cy,scale,a),t=project(xx,y,z+levelH,cx,cy,scale,a);ctx.beginPath();ctx.moveTo(...b);ctx.lineTo(...t);ctx.stroke()}
+    }
+    // windows
+    ctx.fillStyle="#6f99b8";
+    for(let i=0;i<Math.max(2,d.cols);i++){const xx=x+(i+.5)*(w/Math.max(2,d.cols));const b=project(xx,y-.01,z+1,cx,cy,scale,a);ctx.beginPath();ctx.arc(b[0],b[1],5,0,Math.PI*2);ctx.fill()}
+  }
+  // roof
+  const z=s.levels*levelH,x=-totalW/2,y=-totalD/2,w=totalW,h=totalD;
+  if(s.roof==="flat"){
+    poly(ctx,[project(x,y,z+.15,cx,cy,scale,a),project(x+w,y,z+.15,cx,cy,scale,a),project(x+w,y+h,z+.15,cx,cy,scale,a),project(x,y+h,z+.15,cx,cy,scale,a)],sceneMode==="grow"?"#426244":"#535d67");
+  }else{
+    const e1=project(x,y,z,cx,cy,scale,a),e2=project(x+w,y,z,cx,cy,scale,a),e3=project(x+w/2,y+h/2,z+1.8,cx,cy,scale,a);
+    const b1=project(x,y+h,z,cx,cy,scale,a),b2=project(x+w,y+h,z,cx,cy,scale,a);
+    poly(ctx,[e1,e2,e3],"#4d5660");poly(ctx,[b1,b2,e3],"#434c55");
+  }
+  if(sceneMode==="maintenance"){
+    ctx.fillStyle="#79b6e6";ctx.font="14px system-ui";ctx.textAlign="center";const p=project(0,0,1.4,cx,cy,scale,a);ctx.fillText("noyau technique accessible",p[0],p[1]);
+  }
+  if(sceneMode==="grow"){
+    ctx.fillStyle="#75b987";for(let i=0;i<Math.ceil(s.balcony/2);i++){const p=project(x+w+.35,y+(i+1)*.7,.2,cx,cy,scale,a);ctx.fillRect(p[0]-6,p[1]-3,12,6)}
+  }
+  ctx.fillStyle="#9caab7";ctx.font="12px system-ui";ctx.textAlign="left";ctx.fillText("Vue conceptuelle — pas un modèle BIM",16,28);
+}
+function palette(s){
+  const map={
+    render:["Enduit minéral","#b8aa98"],wood:["Bois","#8d6849"],brick:["Brique","#9b5d49"],slate:["Ardoise","#3e4651"],mixed:["Mixte","#68717a"]
+  },infill={woodfiber:["Fibre de bois","#9b7651"],straw:["Paille","#c5aa61"],earthstraw:["Terre-paille","#a87b55"],hemp:["Chanvre","#8e9b68"],masonry:["Maçonnerie","#777d82"]},roof={slate:["Ardoise","#343a44"],tile:["Tuile","#8a5647"],zinc:["Zinc","#78848d"],steel:["Acier","#5c6670"]};
+  return[infill[s.infill],map[s.facade],roof[s.roofmat],["Bois intérieur","#7f6048"]]
+}
+function optimize(s,d){
+  let best=null;
+  for(const structure of Object.keys(DB.structure))for(const infill of Object.keys(DB.infill))for(const roofmat of Object.keys(DB.roofmat))for(const facade of Object.keys(DB.facade)){
+    const t={...s,structure,infill,roofmat,facade};const c=detailedCost(t,d);
+    if(!best||c.total<best.cost)best={structure,infill,roofmat,facade,cost:c.total}
+  }
+  return best
+}
+function render(){
+  const s=state(),d=derive(s),c=detailedCost(s,d),R=rules(s,d),O=overall(R),checks=coreChecks(R),B=bom(s,d),P=plants(s);
+  renderScene(s,d);
+  $("mCost").textContent=money(c.total);$("mCostM2").textContent=money(c.total/s.area);$("mMaterial").textContent=Math.round(c.materials/c.total*100)+" %";$("mLabor").textContent=Math.round(c.laborHours)+" h";$("mMaint").textContent=money(c.maint);$("mGrow").textContent=d.growArea.toFixed(1)+" m²";
+  $("overallSignal").className="signal "+O.status;$("overallTitle").textContent=O.title;$("overallText").textContent=O.text;$("nextAction").innerHTML="<strong>Prochaine action :</strong> "+O.next;
+  $("coreChecks").innerHTML=checks.map(x=>`<div class="check"><i class="signal ${x.st}"></i><div><b>${x.label}</b><br><small>${x.text}</small></div><span class="status-pill ${x.st}">${x.st==="good"?"OK":x.st==="warn"?"À vérifier":"Bloquant"}</span></div>`).join("");
+  $("rulesBody").innerHTML=R.map(r=>`<tr><td>${r.name}</td><td><span class="status-pill ${r.status}">${r.status==="good"?"compatible":r.status==="warn"?"à vérifier":"bloquant"}</span></td><td>${r.why}</td></tr>`).join("");
+  const docs=[...new Set(R.filter(r=>r.status!=="good").map(r=>r.doc))];$("validationDocs").innerHTML=docs.length?`<ul>${docs.map(x=>`<li>${x}</li>`).join("")}</ul>`:"<p>Aucun document supplémentaire demandé par le moteur interne.</p>";
+  const breakdown=[["Matériaux",c.materials],["Main-d’œuvre",c.labor],["Usine",c.factory],["Transport",c.transport],["Culture",c.grow],["Finition / décor",c.ornament],["Frais usine",c.overhead],["Aléas",c.cont]];
+  $("costBreakdown").innerHTML=breakdown.map(([n,v])=>`<tr><td>${n}</td><td>${money(v)}</td></tr>`).join("")+`<tr><th>Total</th><th>${money(c.total)}</th></tr>`;
+  $("costExplain").textContent=`Le coût affiché est une simulation à partir de la base locale. Pour ${s.infill}, le logiciel compte séparément matière et heures de pose ; les prix ne deviennent fiables qu’avec des fiches de coûts réelles.`;
+  $("materialBar").style.width=Math.min(100,c.materials/c.total*100)+"%";$("laborBar").style.width=Math.min(100,c.labor/c.total*100)+"%";
+  $("compareBody").innerHTML=compareInfills(s,d).map((x,i)=>`<tr><td>${i===0?"★ ":""}${x[0]}</td><td>${x[1]} €/m²</td><td>${x[2]} h/m²</td><td>${money(x[3])}</td></tr>`).join("");
+  $("maintSummary").textContent=s.maintenancePriority>=8?"La variante impose des chemins techniques accessibles, des organes isolables et des finitions démontables autour des réseaux.":"Augmente la priorité maintenance pour éviter des réparations nécessitant de casser les finitions.";
+  $("maintBody").innerHTML=[
+    ["Électricité","plinthes / gaines accessibles","par tronçons"],["Plomberie","noyau technique","organes isolables"],["Ventilation","trappes dédiées","module complet"],["Façade","fixations démontables","panneau par panneau"],["Toiture","chemins d’accès","éléments de couverture"]
+  ].map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join("")}</tr>`).join("");
+  $("inspectList").innerHTML=["jonctions toiture/façade","évacuations d’eau","joints de menuiserie","filtres de ventilation","points d’arrêt d’eau","fixations de façade"].map(x=>`<li>${x}</li>`).join("");
+  $("factorySteps").innerHTML=["figer la version du modèle","valider les interfaces structure/enveloppe","générer nomenclature","préfabriquer structure et noyau","contrôler humidité/assemblages","conditionner dans l’ordre du chantier","éditer dossier maintenance"].map(x=>`<li>${x}</li>`).join("");
+  $("bomBody").innerHTML=B.map(r=>`<tr><td><code>${r[0]}</code></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("");
+  $("gardenSummary").textContent=d.growArea>0?`Environ ${d.growArea.toFixed(1)} m² équivalents de culture domestique. Cela peut couvrir une partie intéressante des herbes, feuilles et petits légumes, mais pas l’autonomie calorique complète.`:"Aucune surface de culture configurée.";
+  $("plantsBody").innerHTML=P.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join("")}</tr>`).join("");
+  $("swatches").innerHTML=palette(s).map(x=>`<div class="swatch" style="background:${x[1]}">${x[0]}</div>`).join("");
+  const styleText={neutral:"Expression sobre : priorité aux proportions, à la lumière et à la qualité des détails.",regional:"Références régionales appliquées aux proportions et matériaux visibles, sans modifier la plateforme technique.",japan:"Seuils, profondeur, simplicité et relation intérieur/extérieur comme vocabulaire.",india:"Cour, axes, ombrage et détails géométriques peuvent inspirer l’expression, après validation technique.",med:"Profondeur des ombres, patios, enduits et protections solaires."}[s.style];
+  $("styleText").textContent=styleText+" Le niveau décoratif reste une couche secondaire et réversible.";
+  $("historyBody").innerHTML=HISTORY.slice(0,80).map(h=>`<tr><td>${(h.date||"").replace("T"," ").slice(0,19)}</td><td><code>${h.key}</code></td><td>${h.value} ${h.unit||""}</td><td>${h.source||""}</td><td>${h.note||""}</td></tr>`).join("");
+  const sourced=HISTORY.filter(h=>h.source&&h.source.trim()).length;$("dataQuality").innerHTML=`${HISTORY.length} modification(s) locale(s), dont <strong>${sourced}</strong> avec source renseignée. Plus les données sont sourcées, plus le modèle de coût devient utile.`;
+  window.__HC={s,d,c,R,B,P};
+}
+for(const id of INPUTS){$(id).addEventListener("input",render)}
+document.querySelectorAll(".navtabs button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".navtabs button").forEach(x=>x.classList.remove("active"));document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));b.classList.add("active");$(b.dataset.tab).classList.add("active")}));
+document.querySelectorAll(".viewMode").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".viewMode").forEach(x=>x.classList.remove("active"));b.classList.add("active");sceneMode=b.dataset.v;render()}));
+$("rotateLeft").onclick=()=>{rotation-=12;render()};$("rotateRight").onclick=()=>{rotation+=12;render()};$("zoomOut").onclick=()=>{zoom=Math.max(.65,zoom-.1);render()};$("zoomIn").onclick=()=>{zoom=Math.min(1.5,zoom+.1);render()};
+$("toggleAdvanced").onclick=()=>{document.body.classList.toggle("advanced");$("toggleAdvanced").textContent=document.body.classList.contains("advanced")?"Mode simple":"Mode avancé"};
+$("saveProject").onclick=()=>{localStorage.setItem("habitat-clair-project-v04",JSON.stringify(state()));$("saveProject").textContent="Sauvé ✓";setTimeout(()=>$("saveProject").textContent="Sauver",900)};
+function download(name,content,type="application/json"){const blob=new Blob([content],{type}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+$("exportProject").onclick=()=>{render();download("habitat-clair-projet-v0.4.json",JSON.stringify({schema:"habitat-clair-project-v0.4",exported_at:new Date().toISOString(),project:window.__HC,db_snapshot:DB,history:HISTORY},null,2))};
+$("optimizeCost").onclick=()=>{const s=state(),d=derive(s),b=optimize(s,d);$("structure").value=b.structure;$("infill").value=b.infill;$("roofmat").value=b.roofmat;$("facade").value=b.facade;render();alert(`Combinaison la moins chère dans la base actuelle :\n${b.structure} / ${b.infill} / ${b.facade} / ${b.roofmat}\n≈ ${money(b.cost)}\n\nCe résultat dépend entièrement des données de coût enregistrées.`)};
+$("applyUpdate").onclick=()=>{const k=$("updateKey").value.trim(),v=Number($("updateValue").value);if(!k||!Number.isFinite(v)){alert("Indique une clé et une valeur numérique.");return}setPath(DB,k,v);HISTORY.unshift({date:new Date().toISOString(),key:k,value:v,unit:$("updateUnit").value.trim(),source:$("updateSource").value.trim(),note:$("updateNote").value.trim()});saveDB();render()};
+$("importPack").onclick=async()=>{const f=$("packFile").files[0];if(!f){alert("Choisis un fichier JSON.");return}try{const obj=JSON.parse(await f.text());mergeDeep(DB,obj.database||obj.cost_database||obj,"",f.name);saveDB();render();alert("Pack importé.")}catch(e){alert("Pack invalide : "+e.message)}};
+$("exportDatabase").onclick=()=>download("habitat-clair-base-donnees-v0.4.json",JSON.stringify({schema:"habitat-clair-db-v0.4",exported_at:new Date().toISOString(),database:DB,history:HISTORY},null,2));
+try{const saved=JSON.parse(localStorage.getItem("habitat-clair-project-v04")||"null");if(saved)for(const id of INPUTS)if(saved[id]!==undefined)$(id).value=saved[id]}catch(e){}
+render();
+</script>
+</body>
+</html>

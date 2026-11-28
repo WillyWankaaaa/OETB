@@ -11,7 +11,7 @@
 
     t.egal(m.geometrie.cellules_total, 8, 'cellules dessinées = cellules dérivées (v0.4 : 8 dérivées ≠ 12 dessinées)');
     t.egal(m.metres.geometrie_version, m.geometrie.version, 'métrés dérivés de la même géométrie');
-    t.proche(utile, 95.904, 0.001, 'surface utile unique');
+    t.proche(utile, 100.82, 0.001, 'surface utile unique (convention emprise, v0.5.1)');
     t.vrai(m.economie.cout_direct.lignes.length > 0, 'coûts dérivés des métrés, eux-mêmes dérivés de la géométrie');
 
     var e = aux.resultat(m.regles.evaluations, 'PROG-SURF-UTILE');

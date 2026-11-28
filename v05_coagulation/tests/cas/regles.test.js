@@ -5,10 +5,10 @@
   var aux = OETB.TestsAux;
   var D = OETB.DONNEES;
 
-  t.cas('Règles : preset FAMILLE 95 → préférences satisfaites', function () {
+  t.cas('Règles : preset FAMILLE 95 → préférences évaluées honnêtement', function () {
     var m = aux.construireModelePreset();
     var attendus = {
-      'PROG-SURF-UTILE': 'SATISFAIT',
+      'PROG-SURF-UTILE': 'NON_SATISFAIT',
       'PROG-NIVEAUX': 'SATISFAIT',
       'PROG-CHAMBRES': 'SATISFAIT',
       'TRAME-TRAVEE': 'SATISFAIT',
@@ -54,7 +54,7 @@
 
   t.cas('Règles : règles dures hors simulation ne peuvent être levées par le contexte', function () {
     var valeurs = {
-      'geometrie.surfaces.utile_calculee_m2': 95.904,
+      'geometrie.surfaces.utile_calculee_m2': 100.82,
       'geometrie.niveaux': 2,
       'geometrie.travee_m': 3.6,
       'espaces.nb_chambres': 3,
@@ -67,6 +67,14 @@
     var sec = aux.resultat(ev.evaluations, 'SEC-INCENDIE-EVAC');
     t.egal(sec.resultat, 'SATISFAIT', 'règle passée avec donnée présente');
     t.egal(ev.verdict.construire_possible, false, 'blocage maintenu via la règle réglementaire (pas de contournement global)');
+  });
+
+  t.cas('Règles : granularité cellulaire tracée — utile 100,82 m² dépasse de 0,82 m² l\'objectif 90–100 (résultat honnête, pas de bornes ajustées)', function () {
+    var m = aux.construireModelePreset();
+    var e = aux.resultat(m.regles.evaluations, 'PROG-SURF-UTILE');
+    t.egal(e.resultat, 'NON_SATISFAIT', 'excès détecté, fourchette programme inchangée (90–100)');
+    t.proche(e.valeur_evaluee, 100.82, 0.001, 'valeur évaluée = surface utile corrigée');
+    t.vrai(e.remedies.length > 0, 'remèdes proposés');
   });
 
   t.cas('Règles : surface hors fourchette → NON_SATISFAIT, pas de score caché', function () {

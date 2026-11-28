@@ -1,0 +1,38 @@
+{
+  "schema_version": "0.1",
+  "project": {
+    "currency": "EUR",
+    "direct_costs": {
+      "materials": 0,
+      "factory_labor": 0,
+      "site_labor": 0,
+      "transport": 0,
+      "lifting": 0,
+      "subcontracting": 0
+    },
+    "company_allocations": {
+      "overhead": 0,
+      "quality": 0,
+      "warranty_sav": 0,
+      "insurance": 0,
+      "minimum_rd": 0,
+      "equipment_renewal": 0,
+      "working_capital_reserve": 0,
+      "risk_reserve": 0
+    },
+    "sustainable_floor_price": 0,
+    "margin_policy": {
+      "type": "VARIABLE",
+      "amount": 0
+    },
+    "allocatable_surplus": {
+      "industrial_reinvestment": 0,
+      "rd": 0,
+      "solidarity_housing": 0,
+      "education_training": 0,
+      "environmental_social_projects": 0,
+      "customer_selected_nonprofit": 0,
+      "long_term_reserve": 0
+    }
+  }
+}

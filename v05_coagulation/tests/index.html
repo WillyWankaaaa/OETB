@@ -19,7 +19,7 @@
 <body>
 <h1>Tests automatiques — v0.5 Coagulation</h1>
 <p>Ces tests s'exécutent aussi en ligne de commande : <code>node tests/lanceur.mjs</code>.
-Le test de synchronisation JSON ↔ donnees.js est exécuté uniquement en Node.</p>
+Le test de synchronisation JSON ↔ donnees.js et le test d'intégrité des archives (SHA-256) sont exécutés uniquement en Node.</p>
 <div class="resume" id="resume">Exécution…</div>
 <ul id="resultats"></ul>
 
@@ -40,6 +40,7 @@ Le test de synchronisation JSON ↔ donnees.js est exécuté uniquement en Node.
 <script src="cas/regles.test.js"></script>
 <script src="cas/economie.test.js"></script>
 <script src="cas/convergence.test.js"></script>
+<script src="cas/archives.test.js"></script>
 <script>
 (function () {
   'use strict';

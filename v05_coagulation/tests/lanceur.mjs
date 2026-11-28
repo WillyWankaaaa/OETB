@@ -1,4 +1,5 @@
 import { readFileSync, readdirSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
@@ -24,8 +25,9 @@ const fichiersCas = readdirSync(dossierCas)
   .sort()
   .map(f => 'tests/cas/' + f);
 
-const contexte = { console };
+const contexte = { console, require: createRequire(import.meta.url) };
 contexte.globalThis = contexte;
+contexte.OETB_RACINE_DEPOT = dirname(racine);
 vm.createContext(contexte);
 
 let erreursChargement = 0;

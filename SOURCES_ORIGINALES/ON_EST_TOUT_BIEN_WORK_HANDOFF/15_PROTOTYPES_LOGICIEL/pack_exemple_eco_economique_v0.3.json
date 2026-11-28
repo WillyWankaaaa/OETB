@@ -1,0 +1,27 @@
+{
+  "schema": "habitat-vivant-cost-pack-v0.3",
+  "name": "Pack exemple éco-économique — valeurs de démonstration",
+  "note": "Données fictives pour tester le mécanisme. À remplacer par des devis, données atelier et coûts locaux.",
+  "database": {
+    "infill": {
+      "earthstraw": {
+        "material_eur_m2": 14,
+        "labor_h_m2": 0.72,
+        "maintenance_eur_m2_y": 0.3,
+        "eco_index": 94
+      },
+      "straw": {
+        "material_eur_m2": 19,
+        "labor_h_m2": 0.68,
+        "maintenance_eur_m2_y": 0.35,
+        "eco_index": 91
+      }
+    },
+    "production": {
+      "2d": {
+        "factory_eur_m2": 128,
+        "labor_factor": 0.82
+      }
+    }
+  }
+}

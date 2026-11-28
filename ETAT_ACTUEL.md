@@ -1,8 +1,8 @@
 # On est tout bien — ÉTAT_ACTUEL
 
-- **Version :** v0.5 — Coagulation (premier noyau fonctionnel).
-- **Date :** livraison de la branche `vibe/v0.5-coagulation-9afb9c`.
-- **Statut :** noyau géométrique + modèle de données commun + interface web + tests automatiques. Aucune validation constructive. Aucun domaine série. Rien n'est déclarable constructible (D-013).
+- **Version :** v0.5.1 — Coagulation (restauration des archives, vérification indépendante, CI).
+- **Date :** branche `vibe/v0.5-coagulation-9afb9c`, après restauration des archives et corrections de la vérification indépendante.
+- **Statut :** noyau géométrique + modèle de données commun + interface web + tests automatiques + intégrité d'archives vérifiée + CI GitHub Actions. Aucune validation constructive. Aucun domaine série. Rien n'est déclarable constructible (D-013).
 - **Prochaine IA :** lire AGENTS.md, ce fichier, puis MASTER_SPEC_ON_EST_TOUT_BIEN_v0.3.md. Ne pas modifier les archives racine.
 
 ## 1. Ce qui existe maintenant
@@ -11,10 +11,11 @@
 - Référentiel documentaire v0.3 complet à la racine : MASTER_SPEC, REGISTRE_DECISIONS, AUDIT, RECHERCHES_ET_ROADMAP, INVENTAIRE_ET_VERIFICATIONS, README_v0.3.
 - Dossiers 02_TRAME à 17_ROADMAP inchangés (ontologie, règles, composants, économie, UX, R&D, décisions D-001→D-015, propositions N-001→N-012).
 
-### 1.2 Manques dans le dépôt (constatés, non résolus)
-- `SOURCES_ORIGINALES/ON_EST_TOUT_BIEN_WORK_HANDOFF/` : référencé par AGENTS.md mais absent.
-- `15_PROTOTYPES_LOGICIEL/` : les quatre prototypes HTML (v0.1→v0.4) et les deux packs d'exemple sont absents. Leurs tailles et empreintes SHA-256 sont conservées dans INVENTAIRE_ET_VERIFICATIONS_v0.3.md ; les retrouver et les replacer est la première action de restauration d'archives recommandée.
-- Conséquence : l'inventaire des fonctions du prototype v0.4 s'appuie sur l'audit v0.3 (constats A-10 à A-18), seule source disponible.
+### 1.2 Archives restaurées (v0.5.1) — anciens manques résolus
+- `SOURCES_ORIGINALES/ON_EST_TOUT_BIEN_WORK_HANDOFF/` : **restauré** depuis `OETB_SOURCES_A_RESTAURER.zip` (arborescence originale conservée).
+- `15_PROTOTYPES_LOGICIEL/` : les quatre prototypes HTML (v0.1→v0.4) et les deux packs d'exemple sont **de retour**. **34/34 fichiers conformes** aux tailles et SHA-256 de INVENTAIRE_ET_VERIFICATIONS_v0.3.md, aucun fichier hors inventaire ; vérification automatisée dans `tests/cas/archives.test.js` (2 cas, Node uniquement).
+- `PROMPT_MAITRE_ORIGINAL.txt` et l'archive ZIP de restauration sont conservés au dépôt.
+- Conséquence : l'analyse fonctionnelle directe des prototypes est désormais possible — voir `v05_coagulation/docs/MATRICE_PROTOTYPES_et_VERIFICATION.md` (matrice conservées/améliorées/absentes/redondantes/à réintégrer + pistes de coagulation).
 
 ### 1.3 Application v0.5 — `v05_coagulation/`
 Application web locale, en français, sans dépendance, sans API payante, sans base distante (D-002). Ouverture par double-clic sur `v05_coagulation/app/index.html` ; serveur local optionnel.
@@ -34,10 +35,11 @@ v05_coagulation/
   app/js/app.js                   contrôleur, onglets, plans canvas, export d'étude (EX-12)
   app/data/*.json                 données canoniques (trame, FAMILLE 95, catalogue, pack de règles, coûts)
   app/data/donnees.js             wrapper généré (outils/sync_donnees.mjs) pour usage double-clic
-  tests/lanceur.mjs               lanceur Node (53 cas + synchronisation JSON)
-  tests/index.html                mêmes tests dans le navigateur
-  tests/cas/*.test.js             géométrie, modèle, catalogue, règles, économie, convergence, statuts, données
+  tests/lanceur.mjs               lanceur Node (57 cas + synchronisation JSON)
+  tests/index.html                mêmes tests dans le navigateur (intégrité d'archives : Node uniquement)
+  tests/cas/*.test.js             géométrie, modèle, catalogue, règles, économie, convergence, statuts, données, archives
   docs/ARCHITECTURE_v0.5.md       architecture et correspondance corpus ↔ code
+  docs/MATRICE_PROTOTYPES_et_VERIFICATION.md  matrice prototypes → v0.5.1 + vérification indépendante + pistes de coagulation
   outils/sync_donnees.mjs         régénération de donnees.js depuis les JSON
 ```
 
@@ -45,7 +47,7 @@ v05_coagulation/
 | Constat v0.3 | Traitement v0.5 |
 |---|---|
 | A-13 : trois surfaces divergentes dans le prototype v0.4 (8 cellules = 103,68 m² ; volume dessiné 155,52 m² ; coûts sur 95 m²) | Une seule géométrie canonique versionnée (`G-…`) alimente plans, métrés, règles et coûts. Vérifié par tests (`convergence.test.js`). |
-| EX-05/N-007 : séparer les surfaces | demandée, brute de cellules, emprise, utile calculée, parois (murs/ouvertures/cloisons/planchers/toiture), fabriquée (panneaux + chute) ; réglementaire = INCONNU non inventé. |
+| EX-05/N-007 : séparer les surfaces | demandée, brute de cellules, emprise, utile calculée (brute − **emprise** des cloisons, intersections déduites), parois (murs/ouvertures/cloisons **en paroi**/planchers/toiture), fabriquée (panneaux + chute) ; réglementaire = INCONNU non inventé. |
 | EX-06 | cote nominale ≠ fabriquée ; épaisseurs et dimensions fabriquées marquées `A_VERIFIER`, chute visible. |
 | EX-20/21, A-06, J-003 | cinq objets économiques distincts ; coût direct DEMO (fictif, affiché comme tel) ; coût complet, prix plancher, marge, surplus = INCONNUS avec motifs ; postes sans prix exclus des totaux et listés. |
 | EX-02, A-05 | quatre résultats d'évaluation (SATISFAIT/NON_SATISFAIT/INCONNU/NON_APPLICABLE) ; données manquantes → INCONNU avec cause, jamais SATISFAIT. |
@@ -57,9 +59,11 @@ v05_coagulation/
 
 ## 2. État des tests
 
-Commande : `node v05_coagulation/tests/lanceur.mjs` → **53 cas, 53 réussis, 0 échec, synchronisation JSON OK** (exécuté sur la livraison). Mêmes tests dans le navigateur : `v05_coagulation/tests/index.html`.
+Commande : `node v05_coagulation/tests/lanceur.mjs` → **57 cas, 57 réussis, 0 échec, synchronisation JSON OK** (exécuté sur la livraison v0.5.1). Mêmes tests dans le navigateur : `v05_coagulation/tests/index.html` (le test d'intégrité des archives, qui lit le système de fichiers, ne s'exécute qu'en Node).
 
-Couverture : trame (D-004, A-10), géométrie (bornes, multiples de M, déterminisme, six surfaces, EX-06), espaces (FAMILLE 95 : 3 chambres), catalogue (maturités EX-03, métrés dérivés), règles (preset, INCONNU, blocages, EX-10), économie (référence 23 144,80 EUR DEMO, inconnu ≠ zéro, sensibilité à la géométrie), convergence (A-13, J-003, D-003/D-015, EX-12), statuts (vocabulaires v0.3).
+Intégration continue : `.github/workflows/tests.yml` exécute le lanceur sur chaque push et pull request (Node 22, sans dépendance).
+
+Couverture : trame (D-004, A-10), géométrie (bornes, multiples de M, déterminisme, six surfaces avec convention utile v0.5.1, EX-06), espaces (FAMILLE 95 : 3 chambres), catalogue (maturités EX-03, métrés dérivés, cloisons en paroi), règles (preset, INCONNU, blocages, EX-10, traçabilité de granularité), économie (référence 26 883,60 EUR DEMO, inconnu ≠ zéro, cohérence d'unités, sensibilité à la géométrie), convergence (A-13, J-003, D-003/D-015, EX-12), statuts (vocabulaires v0.3), **archives (34 SHA-256 vs inventaire, prototypes présents)**.
 
 Limites des tests : aucun test de navigateur automatisé (rendu canvas vérifié par test de fumée minimal hors dépôt) ; aucune validation physique, réglementaire ou économique réelle — par conception (EX-09, jalons G2/G3 non engagés).
 
@@ -71,11 +75,15 @@ Limites des tests : aucun test de navigateur automatisé (rendu canvas vérifié
 - **V05-004 (PROVISOIRE) :** JSON = source canonique des données ; `donnees.js` généré pour le double-clic, avec test de synchronisation.
 - **V05-005 (PROVISOIRE) :** export unique disponible = « export d'étude » identifié ; pas d'export de production (EX-12).
 
+- **V05-006 (PROVISOIRE, v0.5.1) :** convention de surface utile : utile = brute − emprise au sol des cloisons (intersections déduites). La version 0.5.0 soustrayait par erreur un volume (m³). Le métré des cloisons est la surface de paroi (une face, L×h×niveaux). La vérification indépendante et les valeurs corrigées sont tracées dans `v05_coagulation/docs/MATRICE_PROTOTYPES_et_VERIFICATION.md` §5.
+- **V05-007 (PROVISOIRE, v0.5.1) :** cohérence d'unités des coûts : un prix EUR/m² s'applique à la surface dérivée, un prix EUR/u à la quantité d'unités ; jamais un mélange.
+- **V05-008 (PROVISOIRE, v0.5.1) :** les archives restaurées sont vérifiées automatiquement (SHA-256 contre l'inventaire) à chaque exécution des tests ; les prototypes restent des archives de référence, jamais un code à copier.
+
 Aucune de ces décisions ne prétend remplacer une décision D historique ; toutes sont réversibles et documentées.
 
 ## 4. Prochaines étapes (priorisées)
 
-1. **Restaurer les archives manquantes** : retrouver `15_PROTOTYPES_LOGICIEL/` (empreintes dans l'inventaire) et `SOURCES_ORIGINALES/`, puis compléter l'inventaire des fonctions v0.4 avant toute reprise de fonction.
+1. **~~Restaurer les archives manquantes~~ — FAIT en v0.5.1** (34/34 SHA-256 vérifiés, tests automatiques). Prochaine action de ce fil : appliquer la vague A de coagulation (portes intérieures, lots techniques, durée de montage) documentée dans `v05_coagulation/docs/MATRICE_PROTOTYPES_et_VERIFICATION.md` §4.
 2. **Géométrie v2** : ouvertures positionnées, variété de travées par façade, extension (FAMILLE 95 : extension explicitement au programme), au moins cinq familles de plans distinctes avec comparaison.
 3. **Interfaces comme objets de données** (EX-08) reliés aux composants : géométrie, efforts, fixations, jeux, contrôles — au moins une interface documentée bout en bout.
 4. **Import contrôlé** de packs de règles/coûts (EX-14) : validation de schéma, unités, bornes, rejet de clés dangereuses, quarantaine (S-09).

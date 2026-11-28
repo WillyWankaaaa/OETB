@@ -50,7 +50,7 @@ Chaque couche ne connaît que les objets renvoyés par les couches inférieures 
 ## 5. Preset FAMILLE 95 (benchmark conceptuel, MASTER §13)
 
 4 habitants, 95 m² demandés, 3 chambres, 2 niveaux, travée B12 3,60 × profondeur 3,60 :
-- 4 cellules/niveau, 8 cellules au total → **brute 103,68 m²** (valeur qui réconcilie le constat A-13), utile **95,90 m²**, emprise 60,84 m², hauteur totale 6,00 m.
+- 4 cellules/niveau, 8 cellules au total → **brute 103,68 m²** (valeur qui réconcilie le constat A-13), utile **100,82 m²** (brute − emprise des cloisons, convention corrigée en v0.5.1 — voir MATRICE_PROTOTYPES_et_VERIFICATION.md §5), emprise 60,84 m², hauteur totale 6,00 m.
 - Préférences du programme : SATISFAIT ; sécurité, réglementaire, maintenance, coût complet : **INCONNUS** → blocage constructif, mode EXPLORATION.
 
 ## 6. Correspondance corpus ↔ code
@@ -78,4 +78,4 @@ Chaque couche ne connaît que les objets renvoyés par les couches inférieures 
 - Affectation d'espaces heuristique (une chambre = une cellule) ; pas de graphe de proximité ni de générateur de topologies (phase E de la roadmap).
 - Prix DEMO à titre d'illustration du mécanisme, jamais comme valeurs.
 - Pas d'import de packs (EX-14 prévu), pas d'historique/annulation (EX-13/15 prévus), pas de mode CONSTRUIRE (impossible sans domaine validé, A-24).
-- `SOURCES_ORIGINALES/` et les prototypes v0.1–v0.4 sont absents du dépôt (voir ETAT_ACTUEL.md §1.2).
+- Les prototypes v0.1–v0.4 ont été restaurés en v0.5.1 dans `SOURCES_ORIGINALES/` (SHA-256 vérifiés par les tests) ; ils restent des archives de référence, jamais un code à copier. Matrice de convergence : MATRICE_PROTOTYPES_et_VERIFICATION.md.

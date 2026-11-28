@@ -1,0 +1,914 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Habitat Vivant — Configurateur hors ligne v0.3</title>
+<style>
+:root{
+  --bg:#0d1014; --panel:#161b22; --panel2:#1d2430; --panel3:#242d3a;
+  --text:#edf3f7; --muted:#9daab6; --line:#34404e; --accent:#8ab4ff;
+  --ok:#63d394; --warn:#f0c768; --bad:#ff8585; --earth:#c89f74; --leaf:#74c58b;
+  --water:#7fb8dc; --spirit:#c9a8ee; --sun:#f3cf72;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{position:sticky;top:0;z-index:20;background:#0d1014e8;backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:13px 18px}
+header h1{font-size:18px;margin:0 0 3px}
+header p{font-size:12px;color:var(--muted);margin:0}
+main{max-width:1700px;margin:auto;padding:14px;display:grid;grid-template-columns:minmax(320px,390px) 1fr;gap:14px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px}
+.sidebar{max-height:calc(100vh - 86px);overflow:auto;position:sticky;top:72px}
+h2{font-size:15px;margin:0 0 10px} h3{font-size:13px;margin:16px 0 8px;color:#dce7ef}
+label{display:block;font-size:11px;color:var(--muted);margin-bottom:4px}
+.control{margin-bottom:10px}
+input,select,button,textarea{
+  width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 9px;font:inherit
+}
+input[type=range]{padding:0}
+button{cursor:pointer}
+button:hover{border-color:#63738a}
+button.primary{background:#315d98;border-color:#477fc9}
+button.secondary{background:#222b38}
+button.danger{background:#4b2c2c}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.row{display:flex;gap:8px;align-items:center}
+.badge{display:inline-block;padding:4px 8px;border:1px solid var(--line);border-radius:999px;font-size:11px;background:var(--panel2)}
+.ok{color:var(--ok)} .warn{color:var(--warn)} .bad{color:var(--bad)}
+small,.muted{color:var(--muted)}
+hr{border:none;border-top:1px solid var(--line);margin:14px 0}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(96px,1fr));gap:8px}
+.kpi{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:9px}
+.kpi .v{font-weight:700;font-size:18px}.kpi .l{font-size:10px;color:var(--muted);margin-top:3px}
+.viewtabs,.datatabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.viewbtn,.tabbtn{width:auto;padding:7px 10px}
+.viewbtn.active,.tabbtn.active{border-color:var(--accent);background:#26364c}
+.view{display:none}.view.active{display:block}
+.tab{display:none}.tab.active{display:block}
+.stage{background:#0f141a;border:1px solid var(--line);border-radius:12px;overflow:hidden;min-height:520px;position:relative}
+canvas{display:block;width:100%;height:520px}
+svg{width:100%;height:520px;display:block}
+.overlaybar{position:absolute;left:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;z-index:5}
+.overlaybar .badge{background:#111821d9}
+.legend{display:flex;flex-wrap:wrap;gap:8px;font-size:11px;margin-top:8px;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:5px}
+.dot{width:10px;height:10px;border-radius:3px;display:inline-block;border:1px solid #ffffff22}
+.cardgrid{display:grid;grid-template-columns:repeat(3,minmax(180px,1fr));gap:9px}
+.card{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:10px}
+.card h4{font-size:12px;margin:0 0 6px}
+.card p,.card li{font-size:11px;color:var(--muted);line-height:1.45}
+.card ul{margin:5px 0;padding-left:16px}
+.score{font-size:26px;font-weight:800}
+.scorebar{height:7px;background:#10151b;border-radius:999px;overflow:hidden;margin-top:7px}
+.scorebar i{display:block;height:100%;background:linear-gradient(90deg,var(--bad),var(--warn),var(--ok))}
+table{width:100%;border-collapse:collapse;font-size:11px}
+th,td{padding:7px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted)}
+code{background:#10151b;padding:2px 5px;border-radius:5px}
+.notice{padding:9px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);font-size:11px;line-height:1.45}
+.pillrow{display:flex;gap:5px;flex-wrap:wrap}
+.pill{font-size:10px;padding:4px 6px;border:1px solid var(--line);border-radius:999px;background:#141a22}
+#materialSwatches{display:flex;gap:7px;flex-wrap:wrap}
+.swatch{width:90px;height:58px;border-radius:9px;border:1px solid #ffffff22;display:flex;align-items:flex-end;padding:6px;font-size:9px;color:#fff;text-shadow:0 1px 3px #000}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+footer{max-width:1700px;margin:auto;padding:0 14px 20px;color:var(--muted);font-size:11px}
+@media(max-width:1050px){main{grid-template-columns:1fr}.sidebar{position:static;max-height:none}.kpis{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:680px){.kpis{grid-template-columns:repeat(2,1fr)}.cardgrid{grid-template-columns:1fr}.grid2,.grid3{grid-template-columns:1fr}}
+@media print{
+ header,.sidebar,.viewtabs,.datatabs,.actions,footer,.overlaybar{display:none!important}
+ body{background:white;color:black}.panel,.kpi,.stage,.card,.notice{background:white;border-color:#bbb}
+ main{display:block;padding:0}.muted,small,th{color:#555}
+ .view{display:none!important}.view.active{display:block!important}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Habitat Vivant — plateforme paramétrique hors ligne v0.3</h1>
+  <p>Architecture + production + cultures urbaines + ambiances + matériaux + maintenance. 100 % local, sans IA ni serveur.</p>
+</header>
+
+<main>
+<aside class="panel sidebar">
+  <h2>1 — Morphologie</h2>
+  <div class="grid2">
+    <div class="control"><label>Typologie</label><select id="typology">
+      <option value="compact">Maison compacte</option><option value="family" selected>Maison familiale</option>
+      <option value="patio">Maison patio</option><option value="town">Maison de ville</option>
+      <option value="row">Maison mitoyenne</option><option value="collective">Petit collectif</option>
+    </select></div>
+    <div class="control"><label>Habitants</label><input id="people" type="number" min="1" max="50" value="4"></div>
+  </div>
+  <div class="grid2">
+    <div class="control"><label>Surface intérieure m²</label><input id="area" type="number" min="20" max="1500" step="5" value="95"></div>
+    <div class="control"><label>Niveaux</label><input id="levels" type="number" min="1" max="8" value="2"></div>
+  </div>
+  <div class="grid2">
+    <div class="control"><label>Trame</label><select id="grid">
+      <option value="2.4">2,40 m</option><option value="3" selected>3,00 m</option><option value="3.6">3,60 m</option><option value="4">4,00 m</option>
+    </select></div>
+    <div class="control"><label>Orientation principale</label><select id="orientation">
+      <option value="N">Nord</option><option value="E">Est</option><option value="S" selected>Sud</option><option value="W">Ouest</option>
+    </select></div>
+  </div>
+  <div class="grid2">
+    <div class="control"><label>Structure</label><select id="structure">
+      <option value="wood" selected>Bois</option><option value="steel">Acier</option><option value="concrete">Béton / hybride</option>
+    </select></div>
+    <div class="control"><label>Production</label><select id="production">
+      <option value="kit">Kit</option><option value="2d" selected>Panneaux 2D</option><option value="hybrid">Hybride 2D + core 3D</option><option value="3d">Modules 3D</option>
+    </select></div>
+  </div>
+
+  <hr>
+  <h2>2 — Enveloppe & filiation</h2>
+  <div class="grid2">
+    <div class="control"><label>Climat</label><select id="climate">
+      <option value="continental" selected>Continental</option><option value="oceanic">Océanique</option><option value="med">Méditerranéen</option><option value="mountain">Montagne</option>
+    </select></div>
+    <div class="control"><label>Inspiration</label><select id="style">
+      <option value="regional" selected>Régionale française</option><option value="india">Inde</option><option value="japan">Japon</option><option value="med">Méditerranée</option><option value="contemporary">Contemporain</option>
+    </select></div>
+  </div>
+  <div class="grid2">
+    <div class="control"><label>Toiture</label><select id="roof">
+      <option value="gable" selected>Deux pans</option><option value="mono">Mono-pente</option><option value="flat">Plate</option><option value="hip">Quatre pans</option>
+    </select></div>
+    <div class="control"><label>Couverture</label><select id="roofmat">
+      <option value="slate" selected>Ardoise</option><option value="tile">Tuile</option><option value="zinc">Zinc</option><option value="steel">Bac acier</option>
+    </select></div>
+  </div>
+  <div class="grid2">
+    <div class="control"><label>Remplissage / paroi</label><select id="infill">
+      <option value="woodfiber">Ossature + fibre de bois</option><option value="straw">Paille</option>
+      <option value="earthstraw" selected>Terre-paille / torchis</option><option value="hemp">Béton de chanvre</option><option value="masonry">Maçonnerie</option>
+    </select></div>
+    <div class="control"><label>Façade</label><select id="facade">
+      <option value="render" selected>Enduit</option><option value="wood">Bois</option><option value="brick">Brique</option><option value="slate">Ardoise</option><option value="mixed">Mixte</option>
+    </select></div>
+  </div>
+  <div class="control"><label>Tradition ↔ contemporain : <span id="tradVal">6</span>/10</label><input id="trad" type="range" min="0" max="10" value="6"></div>
+  <div class="control"><label>Détails nobles / ornement : <span id="ornamentVal">6</span>/10</label><input id="ornament" type="range" min="0" max="10" value="6"></div>
+
+  <hr>
+  <h2>3 — Cultures urbaines</h2>
+  <div class="grid2">
+    <div class="control"><label>Balcon cultivable m²</label><input id="balcony" type="number" min="0" max="200" step="0.5" value="6"></div>
+    <div class="control"><label>Toit cultivable m²</label><input id="roofgrow" type="number" min="0" max="1000" step="1" value="12"></div>
+  </div>
+  <div class="grid2">
+    <div class="control"><label>Fenêtres / rebords m²</label><input id="windowgrow" type="number" min="0" max="100" step="0.5" value="2"></div>
+    <div class="control"><label>Étagères intérieures m²</label><input id="indoorgrow" type="number" min="0" max="100" step="0.5" value="1.5"></div>
+  </div>
+  <div class="grid2">
+    <div class="control"><label>Temps jardinage / semaine</label><input id="gardenhours" type="number" min="0" max="40" step="0.5" value="2.5"></div>
+    <div class="control"><label>Arrosage</label><select id="irrigation">
+      <option value="manual">Manuel</option><option value="drip" selected>Goutte-à-goutte</option><option value="reservoir">Bacs à réserve</option>
+    </select></div>
+  </div>
+  <div class="control"><label>Objectif légumes frais : <span id="foodVal">35</span>%</label><input id="foodtarget" type="range" min="0" max="100" value="35"></div>
+
+  <hr>
+  <h2>4 — Ambiance & bien-être</h2>
+  <div class="control"><label>Priorité au calme : <span id="calmVal">9</span>/10</label><input id="calm" type="range" min="0" max="10" value="9"></div>
+  <div class="control"><label>Lumière naturelle : <span id="lightVal">8</span>/10</label><input id="light" type="range" min="0" max="10" value="8"></div>
+  <div class="control"><label>Biophilie / végétation intérieure : <span id="bioVal">8</span>/10</label><input id="bio" type="range" min="0" max="10" value="8"></div>
+  <div class="grid2">
+    <div class="control"><label>Couche symbolique</label><select id="symbolic">
+      <option value="none">Aucune</option><option value="feng" selected>Feng shui</option><option value="vastu">Vastu</option><option value="sacred">Géométrie sacrée</option><option value="mixed">Mixte</option>
+    </select></div>
+    <div class="control"><label>Intensité</label><input id="spirit" type="range" min="0" max="10" value="5"></div>
+  </div>
+  <div class="control"><label>Modularité : <span id="modVal">9</span>/10</label><input id="mod" type="range" min="0" max="10" value="9"></div>
+  <div class="control"><label>Maintenance : <span id="maintVal">10</span>/10</label><input id="maint" type="range" min="0" max="10" value="10"></div>
+
+  <hr>
+  <h2>5 — Économie de production</h2>
+  <div class="grid2">
+    <div class="control"><label>Main-d’œuvre €/h</label><input id="laborRate" type="number" min="0" max="250" step="1" value="32"></div>
+    <div class="control"><label>Frais usine %</label><input id="factoryOverhead" type="number" min="0" max="100" step="1" value="12"></div>
+  </div>
+  <div class="grid2">
+    <div class="control"><label>Transport forfait €</label><input id="transportBase" type="number" min="0" max="50000" step="100" value="1800"></div>
+    <div class="control"><label>Marge aléas %</label><input id="contingency" type="number" min="0" max="50" step="1" value="8"></div>
+  </div>
+  <div class="control"><label>Priorité coût : <span id="costPriorityVal">9</span>/10</label><input id="costPriority" type="range" min="0" max="10" value="9"></div>
+  <button id="optimizeCost" class="secondary">Trouver la combinaison la moins chère</button>
+
+  <hr>
+  <h2>6 — Vue 3D</h2>
+  <div class="control"><label>Rotation : <span id="rotVal">45</span>°</label><input id="rotation" type="range" min="0" max="359" value="45"></div>
+  <div class="control"><label>Zoom : <span id="zoomVal">1.0</span>×</label><input id="zoom" type="range" min="6" max="16" value="10"></div>
+  <div class="control"><label><input id="showRoof" type="checkbox" style="width:auto;margin-right:6px">Afficher volume de toiture</label></div>
+
+  <div class="actions">
+    <button class="primary" id="generate">Recalculer</button>
+    <button id="save">Sauver localement</button>
+    <button id="exportJson">Exporter projet JSON</button>
+    <button id="exportPlants">Exporter cultures CSV</button>
+    <button id="print">Imprimer / PDF</button>
+    <button class="danger" id="reset">Réinitialiser</button>
+  </div>
+</aside>
+
+<section>
+  <div class="panel">
+    <div class="row" style="justify-content:space-between;align-items:flex-start">
+      <div><h2 id="modelTitle">Habitat</h2><div class="muted" id="modelCode"></div></div>
+      <span class="badge" id="statusBadge">—</span>
+    </div>
+
+    <div class="kpis" style="margin-top:12px">
+      <div class="kpi"><div class="v" id="kArea">—</div><div class="l">Surface</div></div>
+      <div class="kpi"><div class="v" id="kPeace">—</div><div class="l">Indice de paix</div></div>
+      <div class="kpi"><div class="v" id="kGrow">—</div><div class="l">Surface cultivable équiv.</div></div>
+      <div class="kpi"><div class="v" id="kYield">—</div><div class="l">Récolte annuelle indic.</div></div>
+      <div class="kpi"><div class="v" id="kCost">—</div><div class="l">Estimation prototype</div></div>
+      <div class="kpi"><div class="v" id="kParts">—</div><div class="l">Familles de composants</div></div>
+    </div>
+
+    <div class="viewtabs">
+      <button class="viewbtn active" data-view="view3d">3D axonométrique</button>
+      <button class="viewbtn" data-view="viewplan">Plan 2D</button>
+      <button class="viewbtn" data-view="viewgrow">Carte cultures</button>
+      <button class="viewbtn" data-view="viewmood">Carte ambiances</button>
+      <button class="viewbtn" data-view="viewsection">Coupe / enveloppe</button>
+    </div>
+
+    <div id="view3d" class="view active stage">
+      <div class="overlaybar"><span class="badge">Glisser les curseurs de rotation/zoom</span><span class="badge">Vue schématique, pas BIM</span></div>
+      <canvas id="canvas3d" width="1200" height="650"></canvas>
+    </div>
+
+    <div id="viewplan" class="view stage"><svg id="planSvg" viewBox="0 0 1200 650"></svg></div>
+    <div id="viewgrow" class="view stage"><svg id="growSvg" viewBox="0 0 1200 650"></svg></div>
+    <div id="viewmood" class="view stage"><svg id="moodSvg" viewBox="0 0 1200 650"></svg></div>
+    <div id="viewsection" class="view stage"><svg id="sectionSvg" viewBox="0 0 1200 650"></svg></div>
+
+    <div class="legend" id="mainLegend"></div>
+
+    <div class="datatabs">
+      <button class="tabbtn active" data-tab="habitant">Fiche habitant</button>
+      <button class="tabbtn" data-tab="garden">Micro-culture</button>
+      <button class="tabbtn" data-tab="wellbeing">Bien-être</button>
+      <button class="tabbtn" data-tab="materials">Matériaux & décor</button>
+      <button class="tabbtn" data-tab="rules">Validation</button>
+      <button class="tabbtn" data-tab="factory">Usine</button>
+      <button class="tabbtn" data-tab="maintenance">Maintenance</button>
+      <button class="tabbtn" data-tab="updates">Mises à jour & coûts</button>
+    </div>
+
+    <div id="habitant" class="tab active">
+      <div class="cardgrid">
+        <div class="card"><h4>Profil du logement</h4><div id="profileText"></div></div>
+        <div class="card"><h4>Rituels quotidiens</h4><ul id="dailyList"></ul></div>
+        <div class="card"><h4>Rythme saisonnier</h4><ul id="seasonList"></ul></div>
+      </div>
+    </div>
+
+    <div id="garden" class="tab">
+      <div class="cardgrid">
+        <div class="card"><h4>Potentiel de production</h4><div class="score" id="gardenScore">—</div><div class="scorebar"><i id="gardenBar"></i></div><p id="gardenSummary"></p></div>
+        <div class="card"><h4>Conseils prioritaires</h4><ul id="gardenAdvice"></ul></div>
+        <div class="card"><h4>Ce que l’appartement peut vraiment faire</h4><p id="gardenReality"></p></div>
+      </div>
+      <table style="margin-top:10px"><thead><tr><th>Zone</th><th>Culture</th><th>Pourquoi ici</th><th>Entretien</th><th>Rendement indicatif</th></tr></thead><tbody id="plantsBody"></tbody></table>
+    </div>
+
+    <div id="wellbeing" class="tab">
+      <div class="cardgrid">
+        <div class="card"><h4>Confort mesurable</h4><ul id="evidenceList"></ul></div>
+        <div class="card"><h4>Couche symbolique</h4><ul id="symbolList"></ul></div>
+        <div class="card"><h4>Gradient d’énergie des pièces</h4><p id="energyText"></p><div class="pillrow" id="energyPills"></div></div>
+      </div>
+    </div>
+
+    <div id="materials" class="tab">
+      <div class="cardgrid">
+        <div class="card"><h4>Palette</h4><div id="materialSwatches"></div></div>
+        <div class="card"><h4>Filiation constructive</h4><p id="lineageText"></p></div>
+        <div class="card"><h4>Détails nobles compatibles avec la série</h4><ul id="ornamentList"></ul></div>
+      </div>
+    </div>
+
+    <div id="rules" class="tab">
+      <table><thead><tr><th>Règle</th><th>État</th><th>Détail</th></tr></thead><tbody id="rulesBody"></tbody></table>
+    </div>
+
+    <div id="factory" class="tab">
+      <div class="grid2">
+        <div class="notice"><b>Séquence usine</b><ol id="factorySteps"></ol></div>
+        <div class="notice"><b>Nomenclature principale</b><table><thead><tr><th>Réf.</th><th>Élément</th><th>Qté</th></tr></thead><tbody id="bomBody"></tbody></table></div>
+      </div>
+    </div>
+
+    <div id="maintenance" class="tab">
+      <table><thead><tr><th>Système</th><th>Accès</th><th>Remplacement</th><th>Principe</th></tr></thead><tbody id="maintBody"></tbody></table>
+    </div>
+
+
+    <div id="updates" class="tab">
+      <div class="cardgrid">
+        <div class="card">
+          <h4>Fiche de mise à jour</h4>
+          <div class="control"><label>Type</label>
+            <select id="updateType">
+              <option value="material">Matériau</option>
+              <option value="labor">Main-d’œuvre</option>
+              <option value="factory">Usine</option>
+              <option value="transport">Transport</option>
+              <option value="maintenance">Maintenance</option>
+              <option value="other">Autre</option>
+            </select>
+          </div>
+          <div class="grid2">
+            <div class="control"><label>Clé</label><input id="updateKey" placeholder="ex. infill.earthstraw.material_eur_m2"></div>
+            <div class="control"><label>Valeur</label><input id="updateValue" type="number" step="0.01" placeholder="ex. 18"></div>
+          </div>
+          <div class="grid2">
+            <div class="control"><label>Unité</label><input id="updateUnit" placeholder="€/m², h/m²..."></div>
+            <div class="control"><label>Source / référence</label><input id="updateSource" placeholder="devis, fournisseur, étude..."></div>
+          </div>
+          <div class="control"><label>Note</label><textarea id="updateNote" rows="3" placeholder="Contexte, date, région, qualité, hypothèses..."></textarea></div>
+          <button id="applyUpdate" class="primary">Appliquer la fiche</button>
+        </div>
+
+        <div class="card">
+          <h4>Importer un pack de données</h4>
+          <p>Le pack JSON peut contenir des coûts, temps de pose et paramètres. Il est fusionné dans la base locale avec historique.</p>
+          <input id="packFile" type="file" accept=".json,application/json">
+          <div class="actions" style="margin-top:8px">
+            <button id="importPack">Importer</button>
+            <button id="exportDatabase">Exporter la base</button>
+          </div>
+          <div class="notice" style="margin-top:8px">Conseil : garde régulièrement un export JSON. Sur un logiciel réellement industriel, on passerait ensuite à SQLite avec signatures/versionnage.</div>
+        </div>
+
+        <div class="card">
+          <h4>Décomposition du coût</h4>
+          <table><tbody id="costBreakdown"></tbody></table>
+          <div class="score" id="totalCostDetailed">—</div>
+          <p id="costExplain"></p>
+        </div>
+      </div>
+
+      <h3>Catalogue actif</h3>
+      <table>
+        <thead><tr><th>Famille</th><th>Option</th><th>Matière</th><th>Pose</th><th>Entretien</th><th>Éco indice*</th></tr></thead>
+        <tbody id="catalogBody"></tbody>
+      </table>
+      <p class="muted">* L’éco-indice est une valeur de travail configurable, pas une ACV certifiée.</p>
+
+      <h3>Historique des fiches appliquées</h3>
+      <table>
+        <thead><tr><th>Date</th><th>Type</th><th>Clé</th><th>Valeur</th><th>Source</th><th>Note</th></tr></thead>
+        <tbody id="historyBody"></tbody>
+      </table>
+    </div>
+
+    <div class="notice" style="margin-top:12px">
+      <b>Portée du prototype :</b> l’outil explore des configurations et génère des règles cohérentes, mais ne remplace ni calcul structurel, ni étude thermique, ni sécurité incendie, ni validation réglementaire. Les traditions symboliques sont présentées comme traditions d’aménagement, pas comme lois scientifiques.
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>Tout est calculé dans cette page. Les données enregistrées restent dans le navigateur local. Aucun appel réseau.</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const inputs=["typology","people","area","levels","grid","orientation","structure","production","climate","style","roof","roofmat","infill","facade","trad","ornament","balcony","roofgrow","windowgrow","indoorgrow","gardenhours","irrigation","foodtarget","calm","light","bio","symbolic","spirit","mod","maint","laborRate","factoryOverhead","transportBase","contingency","costPriority","rotation","zoom","showRoof"];
+const numKeys=new Set(["people","area","levels","grid","trad","ornament","balcony","roofgrow","windowgrow","indoorgrow","gardenhours","foodtarget","calm","light","bio","spirit","mod","maint","laborRate","factoryOverhead","transportBase","contingency","costPriority","rotation","zoom"]);
+const labels={compact:"Maison compacte",family:"Maison familiale",patio:"Maison patio",town:"Maison de ville",row:"Maison mitoyenne",collective:"Petit collectif"};
+const roomColors={core:"#6c5d91",wet:"#4b7d94",living:"#9b754e",bed:"#506c83",calm:"#6c8060",flex:"#5f6875",patio:"#497258"};
+const roomNames={core:"Noyau",wet:"Pièce humide",living:"Séjour",bed:"Chambre",calm:"Calme",flex:"Flexible",patio:"Patio"};
+const money=n=>new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR",maximumFractionDigits:0}).format(n);
+function state(){
+  const s={}; inputs.forEach(id=>s[id]=$(id).type==="checkbox"?$(id).checked:$(id).value);
+  for(const k of numKeys) s[k]=Number(s[k]);
+  return s;
+}
+function derive(s){
+  const cellArea=s.grid*s.grid;
+  const cells=Math.max(3,Math.ceil(s.area/cellArea));
+  const perLevel=Math.ceil(cells/s.levels);
+  let cols=Math.max(2,Math.ceil(Math.sqrt(perLevel*1.35)));
+  let rows=Math.ceil(perLevel/cols);
+  if(s.typology==="town"||s.typology==="row"){cols=Math.max(2,Math.ceil(Math.sqrt(perLevel))); rows=Math.ceil(perLevel/cols);}
+  const layout=[];
+  let n=0;
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+    if(n>=perLevel) continue;
+    const center=s.typology==="patio"&&perLevel>=7&&r===Math.floor(rows/2)&&c===Math.floor(cols/2);
+    if(center){layout.push({r,c,type:"patio"});continue;}
+    n++;
+    let type="flex";
+    if(n===1)type="core"; else if(n===2)type="wet"; else if(n===3)type="living";
+    else if(n===4 && s.calm>=7)type="calm";
+    else if(n%3===0)type="bed";
+    layout.push({r,c,type});
+  }
+  const orientFactor={N:.55,E:.80,S:1,W:.83}[s.orientation];
+  const growEq=(s.balcony*1.0+s.roofgrow*1.15+s.windowgrow*.7+s.indoorgrow*.85)*orientFactor;
+  const timeFactor=Math.min(1.15,.55+s.gardenhours/6);
+  const waterFactor={manual:.85,drip:1.08,reservoir:1.0}[s.irrigation];
+  const yieldKg=Math.round(growEq*7.5*timeFactor*waterFactor);
+  const freshVegNeed=s.people*105;
+  const freshShare=Math.min(100,Math.round(yieldKg/freshVegNeed*100));
+  const peace=Math.max(0,Math.min(100,Math.round(
+    s.calm*4.2+s.light*2.0+s.bio*1.8+s.maint*.8+s.mod*.4
+    +(s.typology==="patio"?6:0)-(s.typology==="collective"?2:0)
+  )));
+  return {cellArea,cells,perLevel,cols,rows,layout,orientFactor,growEq,yieldKg,freshShare,peace};
+}
+function rulesFor(s,d){
+  const r=[];
+  function add(name,ok,level,detail){r.push({name,ok,level,detail});}
+  add("Surface par habitant",s.area/s.people>=18,s.area/s.people<14?"bad":"warn",`${(s.area/s.people).toFixed(1)} m²/personne ; repère prototype conseillé ≥ 18.`);
+  add("Structure / hauteur",s.levels<=2||s.structure!=="wood",s.levels>3?"bad":"warn",s.levels<=2?"Dans l’enveloppe simple.":"Calcul structure et feu spécifique requis.");
+  add("Toiture cultivée",s.roofgrow===0||s.roofgrow<=s.area/s.levels,"bad",s.roofgrow===0?"Pas de culture en toiture.":`${s.roofgrow} m² prévus : vérifier charges, étanchéité, garde-corps et eau.`);
+  add("Charge végétale",s.roofgrow<15,"warn",s.roofgrow>=15?"Toiture productive significative : substrat humide = charge lourde à calculer.":"Charge productive encore modérée.");
+  add("Entretien culture",s.gardenhours>=Math.min(4,(s.balcony+s.roofgrow+s.windowgrow)/8),"warn",`Disponibilité ${s.gardenhours} h/sem. Ajuster la surface ou automatiser l’arrosage si nécessaire.`);
+  add("Climat / toit plat",!(s.climate==="mountain"&&s.roof==="flat"),"warn","En montagne, neige + étanchéité exigent une vérification renforcée.");
+  add("Réparabilité",s.maint>=7,"warn",s.maint>=7?"Gaines accessibles et peau démontable imposées.":"Priorité maintenance faible.");
+  add("Domaine réglementaire",false,"bad","Prototype non certifié : normes locales à intégrer avant toute production réelle.");
+  return r;
+}
+function bomFor(s,d){
+  const roofArea=Math.ceil((s.area/s.levels)*(s.roof==="flat"?1.02:(s.roof==="hip"?1.22:1.15)));
+  return [
+    ["STR-P","Poteaux",Math.ceil(d.cells*.75+4)],
+    ["STR-B","Poutres / solives",Math.ceil(d.cells*1.35)],
+    ["FLR-P","Panneaux de plancher",d.cells],
+    ["FAC-P","Panneaux de façade",Math.ceil((d.cols+d.rows)*4*s.levels)],
+    ["INF-"+s.infill.toUpperCase(),"Remplissage / isolation",Math.ceil(s.area*1.35)],
+    ["ROO-"+s.roofmat.toUpperCase(),"Couverture",roofArea],
+    ["CORE-M","Noyau technique",s.typology==="collective"?Math.max(1,Math.ceil(s.people/5)):1],
+    ["GROW-B","Bacs / supports culture",Math.ceil((s.balcony+s.roofgrow)/1.2)],
+    ["DEC-N","Kit détails intérieurs",Math.max(1,Math.ceil(s.ornament/3))]
+  ];
+}
+
+const DEFAULT_DB={
+  version:"0.3-demo",
+  infill:{
+    woodfiber:{material_eur_m2:42,labor_h_m2:0.65,maintenance_eur_m2_y:0.5,eco_index:72},
+    straw:{material_eur_m2:22,labor_h_m2:0.85,maintenance_eur_m2_y:0.45,eco_index:88},
+    earthstraw:{material_eur_m2:18,labor_h_m2:1.10,maintenance_eur_m2_y:0.35,eco_index:92},
+    hemp:{material_eur_m2:38,labor_h_m2:0.95,maintenance_eur_m2_y:0.4,eco_index:86},
+    masonry:{material_eur_m2:58,labor_h_m2:0.75,maintenance_eur_m2_y:0.55,eco_index:55}
+  },
+  facade:{
+    render:{material_eur_m2:28,labor_h_m2:0.55,maintenance_eur_m2_y:0.65,eco_index:70},
+    wood:{material_eur_m2:44,labor_h_m2:0.65,maintenance_eur_m2_y:1.2,eco_index:78},
+    brick:{material_eur_m2:62,labor_h_m2:0.95,maintenance_eur_m2_y:0.35,eco_index:60},
+    slate:{material_eur_m2:78,labor_h_m2:1.1,maintenance_eur_m2_y:0.45,eco_index:74},
+    mixed:{material_eur_m2:52,labor_h_m2:0.8,maintenance_eur_m2_y:0.65,eco_index:72}
+  },
+  roofmat:{
+    slate:{material_eur_m2:68,labor_h_m2:1.05,maintenance_eur_m2_y:0.45,eco_index:75},
+    tile:{material_eur_m2:46,labor_h_m2:0.75,maintenance_eur_m2_y:0.45,eco_index:70},
+    zinc:{material_eur_m2:76,labor_h_m2:0.85,maintenance_eur_m2_y:0.35,eco_index:66},
+    steel:{material_eur_m2:32,labor_h_m2:0.42,maintenance_eur_m2_y:0.55,eco_index:52}
+  },
+  structure:{
+    wood:{material_eur_m2:145,labor_h_m2:1.2,maintenance_eur_m2_y:0.4,eco_index:84},
+    steel:{material_eur_m2:165,labor_h_m2:1.0,maintenance_eur_m2_y:0.45,eco_index:58},
+    concrete:{material_eur_m2:178,labor_h_m2:1.1,maintenance_eur_m2_y:0.3,eco_index:48}
+  },
+  production:{
+    kit:{factory_eur_m2:95,labor_factor:1.25},
+    "2d":{factory_eur_m2:145,labor_factor:0.90},
+    hybrid:{factory_eur_m2:195,labor_factor:0.72},
+    "3d":{factory_eur_m2:270,labor_factor:0.58}
+  },
+  meta:{
+    disclaimer:"Valeurs de démonstration uniquement. Remplacer par des devis et données réelles."
+  }
+};
+function deepClone(x){return JSON.parse(JSON.stringify(x));}
+function loadDB(){
+  try{
+    const v=localStorage.getItem("habitat-vivant-db-v03");
+    return v?JSON.parse(v):deepClone(DEFAULT_DB);
+  }catch(e){return deepClone(DEFAULT_DB);}
+}
+function loadHistory(){
+  try{return JSON.parse(localStorage.getItem("habitat-vivant-history-v03")||"[]");}catch(e){return [];}
+}
+let COST_DB=loadDB(), UPDATE_HISTORY=loadHistory();
+function saveDB(){
+  localStorage.setItem("habitat-vivant-db-v03",JSON.stringify(COST_DB));
+  localStorage.setItem("habitat-vivant-history-v03",JSON.stringify(UPDATE_HISTORY));
+}
+function getPath(obj,path){
+  return path.split(".").reduce((a,k)=>a&&a[k]!==undefined?a[k]:undefined,obj);
+}
+function setPath(obj,path,value){
+  const parts=path.split("."); let cur=obj;
+  for(let i=0;i<parts.length-1;i++){ if(!cur[parts[i]]||typeof cur[parts[i]]!=="object")cur[parts[i]]={}; cur=cur[parts[i]]; }
+  cur[parts[parts.length-1]]=value;
+}
+function mergeDeep(target,src,prefix="",historySource="pack"){
+  for(const [k,v] of Object.entries(src||{})){
+    const p=prefix?prefix+"."+k:k;
+    if(v&&typeof v==="object"&&!Array.isArray(v)){ if(!target[k]||typeof target[k]!=="object")target[k]={}; mergeDeep(target[k],v,p,historySource); }
+    else{
+      target[k]=v;
+      UPDATE_HISTORY.unshift({date:new Date().toISOString(),type:"pack",key:p,value:v,source:historySource,note:"Import pack JSON"});
+    }
+  }
+}
+function detailedCost(s,d){
+  const wallArea=s.area*1.35;
+  const roofArea=(s.area/s.levels)*(s.roof==="flat"?1.02:(s.roof==="hip"?1.22:1.15));
+  const floorArea=s.area;
+  const inf=COST_DB.infill[s.infill]||DEFAULT_DB.infill[s.infill];
+  const fac=COST_DB.facade[s.facade]||DEFAULT_DB.facade[s.facade];
+  const roof=COST_DB.roofmat[s.roofmat]||DEFAULT_DB.roofmat[s.roofmat];
+  const str=COST_DB.structure[s.structure]||DEFAULT_DB.structure[s.structure];
+  const prod=COST_DB.production[s.production]||DEFAULT_DB.production[s.production];
+  const matStructure=floorArea*str.material_eur_m2;
+  const matInfill=wallArea*inf.material_eur_m2;
+  const matFacade=wallArea*.72*fac.material_eur_m2;
+  const matRoof=roofArea*roof.material_eur_m2;
+  const materials=matStructure+matInfill+matFacade+matRoof;
+  const laborHours=(
+    floorArea*str.labor_h_m2+
+    wallArea*inf.labor_h_m2+
+    wallArea*.72*fac.labor_h_m2+
+    roofArea*roof.labor_h_m2
+  )*prod.labor_factor;
+  const labor=laborHours*s.laborRate;
+  const factory=floorArea*prod.factory_eur_m2;
+  const grow=s.balcony*180+s.roofgrow*220+s.windowgrow*90+s.indoorgrow*120;
+  const ornament=s.area*s.ornament*7.5;
+  const direct=materials+labor+factory+s.transportBase+grow+ornament;
+  const overhead=direct*(s.factoryOverhead/100);
+  const contingency=(direct+overhead)*(s.contingency/100);
+  const total=direct+overhead+contingency;
+  const maintYear=wallArea*(inf.maintenance_eur_m2_y+fac.maintenance_eur_m2_y*.72)+roofArea*roof.maintenance_eur_m2_y+floorArea*str.maintenance_eur_m2_y;
+  return {materials,labor,laborHours,factory,transport:s.transportBase,grow,ornament,overhead,contingency,total,maintYear};
+}
+
+function estimate(s,d){
+  return detailedCost(s,d).total;
+}
+function codeFor(s){return ["HV03",s.typology.slice(0,3).toUpperCase(),"G"+String(s.grid).replace(".",""),"L"+s.levels,s.structure.slice(0,2).toUpperCase(),s.infill.slice(0,3).toUpperCase(),s.production.toUpperCase()].join("-");}
+
+function planRooms(s,d){
+  return d.layout.map((x,i)=>({...x,label:roomNames[x.type],index:i}));
+}
+function createSvgText(svg,x,y,text,size=13,fill="#dce7ef",anchor="middle"){
+  const NS="http://www.w3.org/2000/svg"; const t=document.createElementNS(NS,"text");
+  t.setAttribute("x",x);t.setAttribute("y",y);t.setAttribute("fill",fill);t.setAttribute("font-size",size);t.setAttribute("text-anchor",anchor);t.textContent=text;svg.appendChild(t);return t;
+}
+function clearSvg(svg){while(svg.firstChild)svg.removeChild(svg.firstChild);}
+
+function drawPlan(s,d,target,mode="plan"){
+  const svg=$(target); clearSvg(svg); const NS="http://www.w3.org/2000/svg";
+  const W=1200,H=650,pad=70,gap=10; const cw=Math.min((W-pad*2-gap*(d.cols-1))/d.cols,(H-pad*2-gap*(d.rows-1))/d.rows); const ch=cw;
+  const sx=(W-(d.cols*cw+(d.cols-1)*gap))/2, sy=(H-(d.rows*ch+(d.rows-1)*gap))/2;
+  const bg=document.createElementNS(NS,"rect"); Object.entries({x:0,y:0,width:W,height:H,fill:"#0f141a"}).forEach(([k,v])=>bg.setAttribute(k,v));svg.appendChild(bg);
+  d.layout.forEach((room,i)=>{
+    const x=sx+room.c*(cw+gap),y=sy+room.r*(ch+gap);
+    let fill=roomColors[room.type];
+    if(mode==="grow"){
+      const exp=(room.r===0||room.r===d.rows-1||room.c===0||room.c===d.cols-1);
+      fill=exp?(s.orientation==="S"?"#567a42":s.orientation==="E"||s.orientation==="W"?"#5d7350":"#4c6250"):"#283039";
+      if(room.type==="patio")fill="#4c7856";
+    }else if(mode==="mood"){
+      const m={core:"#6a5c78",wet:"#4f6f7c",living:"#9a704f",bed:"#556a7c",calm:"#6a7f64",flex:"#626b74",patio:"#557b5c"};fill=m[room.type];
+    }
+    const r=document.createElementNS(NS,"rect"); Object.entries({x,y,width:cw,height:ch,rx:12,fill,stroke:"#cdd8e322","stroke-width":2}).forEach(([k,v])=>r.setAttribute(k,v));svg.appendChild(r);
+    let title=roomNames[room.type];
+    if(mode==="grow"){
+      const border=room.r===0||room.r===d.rows-1||room.c===0||room.c===d.cols-1;
+      title=room.type==="patio"?"Patio productif":(border?"Zone proche façade":"Zone intérieure");
+    }
+    if(mode==="mood"){
+      title={core:"Transition",wet:"Eau / soin",living:"Social / actif",bed:"Repos",calm:"Silence / contemplation",flex:"Polyvalent",patio:"Respiration"}[room.type];
+    }
+    createSvgText(svg,x+cw/2,y+ch/2-4,title,13);
+    createSvgText(svg,x+cw/2,y+ch/2+17,`${s.grid.toFixed(1)}×${s.grid.toFixed(1)} m`,10,"#bac6d1");
+  });
+  createSvgText(svg,25,28,mode==="plan"?"Plan paramétrique niveau-type":mode==="grow"?"Carte des opportunités de culture":"Carte des ambiances",14,"#9daab6","start");
+  createSvgText(svg,W-25,28,`Orientation principale : ${s.orientation}`,12,"#9daab6","end");
+}
+function drawGrow(s,d){
+  drawPlan(s,d,"growSvg","grow"); const svg=$("growSvg"); const NS="http://www.w3.org/2000/svg";
+  const zones=[
+    {name:`Balcon ${s.balcony} m²`,x:80,y:565,w:220,c:"#6f9a5a"},
+    {name:`Toit ${s.roofgrow} m²`,x:330,y:565,w:220,c:"#7aa45d"},
+    {name:`Fenêtres ${s.windowgrow} m²`,x:580,y:565,w:220,c:"#7e9563"},
+    {name:`Intérieur ${s.indoorgrow} m²`,x:830,y:565,w:220,c:"#5e7964"}
+  ];
+  zones.forEach(z=>{const r=document.createElementNS(NS,"rect");Object.entries({x:z.x,y:z.y,width:z.w,height:44,rx:9,fill:z.c,stroke:"#ffffff22"}).forEach(([k,v])=>r.setAttribute(k,v));svg.appendChild(r);createSvgText(svg,z.x+z.w/2,z.y+27,z.name,12);});
+}
+function drawMood(s,d){drawPlan(s,d,"moodSvg","mood");}
+function drawSection(s,d){
+  const svg=$("sectionSvg");clearSvg(svg);const NS="http://www.w3.org/2000/svg",W=1200,H=650;
+  const bg=document.createElementNS(NS,"rect");Object.entries({x:0,y:0,width:W,height:H,fill:"#0f141a"}).forEach(([k,v])=>bg.setAttribute(k,v));svg.appendChild(bg);
+  const gx=180,gy=540,w=760,levelH=135;
+  const ground=document.createElementNS(NS,"line");ground.setAttribute("x1",80);ground.setAttribute("x2",1120);ground.setAttribute("y1",gy);ground.setAttribute("y2",gy);ground.setAttribute("stroke","#667787");ground.setAttribute("stroke-width",3);svg.appendChild(ground);
+  for(let l=0;l<s.levels;l++){
+    const y=gy-levelH*(l+1);
+    const rect=document.createElementNS(NS,"rect");Object.entries({x:gx,y,width:w,height:levelH-8,fill:l%2?"#24303a":"#202a33",stroke:"#8090a0","stroke-width":2}).forEach(([k,v])=>rect.setAttribute(k,v));svg.appendChild(rect);
+    createSvgText(svg,gx+w/2,y+levelH/2,`Niveau ${l+1} — structure ${s.structure} + paroi ${s.infill}`,13);
+  }
+  const top=gy-levelH*s.levels;
+  const roof=document.createElementNS(NS,"path");
+  const path=s.roof==="flat"?`M ${gx-20} ${top} L ${gx+w+20} ${top}`:`M ${gx-20} ${top} L ${gx+w/2} ${top-95} L ${gx+w+20} ${top}`;
+  roof.setAttribute("d",path);roof.setAttribute("fill","none");roof.setAttribute("stroke","#c6b28a");roof.setAttribute("stroke-width",10);roof.setAttribute("stroke-linejoin","round");svg.appendChild(roof);
+  createSvgText(svg,40,35,"Coupe conceptuelle — enveloppe, inertie, maintenance et cultures",14,"#9daab6","start");
+  createSvgText(svg,1000,top-20,`Couverture : ${s.roofmat}`,12,"#d7c49e","middle");
+  if(s.roofgrow>0){
+    const gr=document.createElementNS(NS,"rect");gr.setAttribute("x",gx+80);gr.setAttribute("y",top-18);gr.setAttribute("width",Math.min(280,s.roofgrow*10));gr.setAttribute("height",16);gr.setAttribute("fill","#6f945f");svg.appendChild(gr);
+    createSvgText(svg,gx+220,top-28,"zone productive (charge à calculer)",10,"#9bc18e");
+  }
+  createSvgText(svg,gx+w+55,gy-15,"sol / fondations accessibles",11,"#9daab6","start");
+}
+function draw3D(s,d){
+  const canvas=$("canvas3d"),ctx=canvas.getContext("2d"); const W=canvas.width,H=canvas.height;ctx.clearRect(0,0,W,H);
+  ctx.fillStyle="#0f141a";ctx.fillRect(0,0,W,H);
+  const angle=s.rotation*Math.PI/180,scale=34*(s.zoom/10),cx=W*.52,cy=H*.56;
+  const zScale=0.72;
+  function project(x,y,z){
+    const xr=x*Math.cos(angle)-y*Math.sin(angle), yr=x*Math.sin(angle)+y*Math.cos(angle);
+    return [cx+xr*scale,cy+yr*scale*.55-z*scale*zScale];
+  }
+  function poly(points,fill,stroke="#ffffff22"){
+    ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle=stroke;ctx.stroke();
+  }
+  const rooms=[...d.layout].sort((a,b)=>(a.r+a.c)-(b.r+b.c));
+  for(let level=s.levels-1;level>=0;level--){
+    const z=level*95;
+    rooms.forEach(room=>{
+      const x=(room.c-d.cols/2)*s.grid,y=(room.r-d.rows/2)*s.grid,size=s.grid*.92;
+      const p1=project(x,y,z),p2=project(x+size,y,z),p3=project(x+size,y+size,z),p4=project(x,y+size,z);
+      poly([p1,p2,p3,p4],roomColors[room.type]+"cc");
+      const wallH=room.type==="patio"?10:28;
+      const q1=project(x,y,z+wallH),q2=project(x+size,y,z+wallH),q3=project(x+size,y+size,z+wallH),q4=project(x,y+size,z+wallH);
+      if(room.type!=="patio"){
+        poly([p1,p2,q2,q1],"#2a3541cc"); poly([p2,p3,q3,q2],"#24303bcc"); poly([p3,p4,q4,q3],"#1f2933cc");
+      }else{poly([p1,p2,q2,q1],"#496d54aa");}
+      const center=project(x+size/2,y+size/2,z+4); ctx.fillStyle="#eef3f7";ctx.font="11px system-ui";ctx.textAlign="center";ctx.fillText(roomNames[room.type],center[0],center[1]);
+    });
+  }
+  if(s.showRoof){
+    const z=s.levels*95+28, w=d.cols*s.grid*.94,h=d.rows*s.grid*.94,x=-w/2,y=-h/2;
+    const a=project(x,y,z),b=project(x+w,y,z),c=project(x+w,y+h,z),dd=project(x,y+h,z);
+    poly([a,b,c,dd],"#594e43aa","#c8b28a");
+  }
+  ctx.fillStyle="#9daab6";ctx.textAlign="left";ctx.font="13px system-ui";ctx.fillText("Axonométrie interactive locale — volumes schématiques",18,26);
+  ctx.fillText(`Orientation façade principale : ${s.orientation} • ${s.levels} niveau(x)`,18,47);
+}
+function plantPlan(s,d){
+  const o=s.orientation;
+  const sun=o==="S"?"fort":o==="E"||o==="W"?"moyen":"faible";
+  const rows=[];
+  if(s.windowgrow>0){
+    const crops=sun==="fort"?"basilic, thym, ciboulette, fraises":sun==="moyen"?"persil, ciboulette, laitues, radis":"menthe, persil, micro-pousses";
+    rows.push(["Fenêtres",crops,`Exposition ${o}, lumière ${sun}`, "Arrosages légers et fréquents",`${Math.round(s.windowgrow*3)}–${Math.round(s.windowgrow*7)} kg/an`]);
+  }
+  if(s.balcony>0){
+    const crops=sun==="fort"?"tomates cerises, poivrons, haricots, aromatiques":sun==="moyen"?"salades, radis, fraises, pois, aromatiques":"feuilles, menthe, persil, blettes jeunes";
+    rows.push(["Balcon",crops,`Bonne accessibilité quotidienne`,s.irrigation==="drip"?"Goutte-à-goutte + paillage":"Bacs à réserve conseillés",`${Math.round(s.balcony*5)}–${Math.round(s.balcony*11)} kg/an`]);
+  }
+  if(s.roofgrow>0) rows.push(["Toiture","pommes de terre en sacs, haricots, courgettes, fraises, aromatiques","Grande surface et lumière ; vérifier vent et charge","Irrigation sécurisée + substrat léger",`${Math.round(s.roofgrow*5)}–${Math.round(s.roofgrow*10)} kg/an`]);
+  if(s.indoorgrow>0) rows.push(["Intérieur","micro-pousses, jeunes feuilles, aromatiques","Cycles courts près d’une fenêtre ; éclairage horticole seulement si souhaité","Hygiène, ventilation, petits cycles",`${Math.round(s.indoorgrow*8)}–${Math.round(s.indoorgrow*18)} kg/an`]);
+  return rows;
+}
+function materialInfo(s){
+  const inf={
+    woodfiber:["Fibre de bois","respirante, industrialisable","#9b7651"],
+    straw:["Paille","très biosourcée, exige détails humidité impeccables","#c5aa61"],
+    earthstraw:["Terre-paille / torchis","terre + fibres ; texture chaleureuse, réparabilité locale","#a87b55"],
+    hemp:["Béton de chanvre","régulation hygrothermique, paroi épaisse","#8e9b68"],
+    masonry:["Maçonnerie","robuste, filière connue, inertie","#777d82"]
+  }[s.infill];
+  const fac={render:["Enduit minéral","#b8aa98"],wood:["Bois","#8c6545"],brick:["Brique","#9b5d49"],slate:["Ardoise","#3e4651"],mixed:["Façade mixte","#68717a"]}[s.facade];
+  const roof={slate:["Ardoise","#343a44"],tile:["Tuile","#8a5647"],zinc:["Zinc","#78848d"],steel:["Acier","#5c6670"]}[s.roofmat];
+  return {inf,fac,roof};
+}
+
+function renderCostAndCatalog(s,d){
+  const c=detailedCost(s,d);
+  const rows=[
+    ["Matériaux",money(c.materials)],
+    ["Main-d’œuvre",money(c.labor)+` (${c.laborHours.toFixed(0)} h)`],
+    ["Usine",money(c.factory)],
+    ["Transport",money(c.transport)],
+    ["Cultures",money(c.grow)],
+    ["Décor / finition",money(c.ornament)],
+    ["Frais usine",money(c.overhead)],
+    ["Aléas",money(c.contingency)],
+    ["Entretien indicatif/an",money(c.maintYear)]
+  ];
+  $("costBreakdown").innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("");
+  $("totalCostDetailed").textContent=money(c.total);
+  $("costExplain").textContent=`Soit environ ${money(c.total/s.area)}/m² dans ce modèle de calcul. Les valeurs du catalogue sont des données de démonstration tant que tu ne les remplaces pas par tes fiches réelles.`;
+  const fams=["structure","infill","facade","roofmat"];
+  const names={structure:"Structure",infill:"Paroi",facade:"Façade",roofmat:"Toiture"};
+  $("catalogBody").innerHTML=fams.flatMap(f=>Object.entries(COST_DB[f]||{}).map(([k,v])=>`<tr><td>${names[f]}</td><td><code>${k}</code></td><td>${v.material_eur_m2??"—"} €/m²</td><td>${v.labor_h_m2??"—"} h/m²</td><td>${v.maintenance_eur_m2_y??"—"} €/m²/an</td><td>${v.eco_index??"—"}</td></tr>`)).join("");
+  $("historyBody").innerHTML=UPDATE_HISTORY.slice(0,100).map(h=>`<tr><td>${(h.date||"").replace("T"," ").slice(0,19)}</td><td>${h.type||""}</td><td><code>${h.key||""}</code></td><td>${h.value??""} ${h.unit||""}</td><td>${h.source||""}</td><td>${h.note||""}</td></tr>`).join("");
+}
+function optimizeForCost(s,d){
+  const infills=Object.keys(COST_DB.infill||{});
+  const facades=Object.keys(COST_DB.facade||{});
+  const roofs=Object.keys(COST_DB.roofmat||{});
+  const structs=Object.keys(COST_DB.structure||{});
+  let best=null;
+  for(const infill of infills)for(const facade of facades)for(const roofmat of roofs)for(const structure of structs){
+    const test={...s,infill,facade,roofmat,structure};
+    const cost=detailedCost(test,d).total;
+    const eco=((COST_DB.infill[infill]?.eco_index||50)+(COST_DB.facade[facade]?.eco_index||50)+(COST_DB.roofmat[roofmat]?.eco_index||50)+(COST_DB.structure[structure]?.eco_index||50))/4;
+    const score=cost*(1-(s.costPriority<10?0:0)) - eco*(10-s.costPriority)*18;
+    if(!best||score<best.score)best={score,cost,eco,infill,facade,roofmat,structure};
+  }
+  return best;
+}
+
+function updateText(s,d,rules,bom,plants){
+  $("profileText").innerHTML=`<p><b>${labels[s.typology]}</b> de ${s.area} m² pour ${s.people} personne(s).</p>
+  <p>Trame ${s.grid.toFixed(1)} m, ${s.levels} niveau(x), orientation principale ${s.orientation}. Le logement est pensé comme un système évolutif, réparable et cultivable.</p>
+  <div class="pillrow"><span class="pill">${s.production}</span><span class="pill">${s.infill}</span><span class="pill">${s.style}</span><span class="pill">${s.symbolic}</span></div>`;
+  const daily=[
+    d.growEq>0?"Observer l’humidité des cultures et arroser seulement si nécessaire.":"Aucune routine de culture configurée.",
+    s.calm>=7?"Conserver une zone calme sans circulation traversante ni écrans permanents.":"Prévoir au moins un coin de retrait.",
+    s.light>=7?"Ouvrir protections solaires selon saison et favoriser la lumière diffuse.":"Gérer lumière et éblouissement selon l’heure.",
+    s.maint>=8?"Garder les trappes techniques libres d’accès.":"Vérifier l’accessibilité des équipements."
+  ]; $("dailyList").innerHTML=daily.map(x=>`<li>${x}</li>`).join("");
+  const seasons=[
+    "Printemps : semis, contrôle des protections solaires, ventilation douce.",
+    "Été : ombrage, arrosage économe, ventilation nocturne si climat adapté.",
+    "Automne : récoltes, nettoyage des bacs, contrôle des évacuations d’eau.",
+    "Hiver : lumière, humidité intérieure, entretien des joints et équipements accessibles."
+  ];$("seasonList").innerHTML=seasons.map(x=>`<li>${x}</li>`).join("");
+
+  $("gardenScore").textContent=`${d.freshShare}%`;
+  $("gardenBar").style.width=`${Math.min(100,d.freshShare)}%`;
+  $("gardenSummary").textContent=`Part indicative des besoins annuels en légumes frais pouvant être couverte : ~${d.freshShare} %. Ce n’est pas une estimation d’autonomie calorique.`;
+  const adv=[];
+  if(s.orientation==="N")adv.push("Privilégier feuilles, aromatiques tolérantes et micro-pousses ; ne pas dimensionner le système autour des tomates.");
+  if(s.roofgrow>0)adv.push("Avant culture de toit : calcul de charge, étanchéité, garde-corps, vent et évacuation d’eau.");
+  if(s.gardenhours<2)adv.push("Réduire le nombre de bacs et utiliser réserve d’eau / goutte-à-goutte.");
+  if(s.gardenhours>=2)adv.push("Organiser des successions de cultures courtes plutôt qu’un grand nombre d’espèces.");
+  adv.push("Composter seulement avec un système adapté au logement et à la gestion des odeurs/effluents.");
+  $("gardenAdvice").innerHTML=adv.map(x=>`<li>${x}</li>`).join("");
+  $("gardenReality").textContent=`Avec ~${d.growEq.toFixed(1)} m² équivalents, le logement peut devenir très performant pour aromatiques, feuilles, petits fruits et une partie des légumes. Une autonomie alimentaire totale en ville demanderait beaucoup plus de surface, surtout pour les calories de base.`;
+  $("plantsBody").innerHTML=plants.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("");
+
+  const ev=[
+    "Séparer les zones calmes des circulations et des équipements bruyants.",
+    "Favoriser lumière naturelle contrôlable plutôt qu’un maximum de vitrage sans ombrage.",
+    "Prévoir vues longues, végétation et matières tactiles.",
+    "Créer un gradient public → social → calme → intime.",
+    "Rendre la température, l’air, l’acoustique et l’éclairage réglables."
+  ];$("evidenceList").innerHTML=ev.map(x=>`<li>${x}</li>`).join("");
+  const sym={
+    none:["Aucune règle symbolique activée."],
+    feng:["Entrée lisible et non encombrée.","Équilibrer zones actives et zones de repos.","Utiliser le centre comme espace de respiration plutôt que stockage."],
+    vastu:["Orientation et hiérarchie des espaces utilisées comme langage symbolique.","Préserver un centre lisible lorsque la trame le permet.","Traiter la lumière matinale et les seuils comme éléments de composition."],
+    sacred:["Employer proportions, axes ou géométries récurrentes comme langage architectural.","Créer un centre, une niche ou un axe lumineux.","Rester libre de toute interprétation religieuse imposée."],
+    mixed:["Composer un centre calme, des seuils marqués et des orientations lisibles.","Utiliser géométrie et lumière comme symboles.","Toujours subordonner ces choix à la sécurité et au confort réel."]
+  }[s.symbolic];$("symbolList").innerHTML=sym.map(x=>`<li>${x}</li>`).join("");
+  $("energyText").textContent="Le logiciel distingue ici des ambiances d’usage, pas des 'énergies' mesurées :";
+  const pills=["entrée = transition","séjour = actif/social","cuisine = productif","chambre = repos","zone calme = contemplation","patio = respiration"];
+  $("energyPills").innerHTML=pills.map(x=>`<span class="pill">${x}</span>`).join("");
+
+  const mi=materialInfo(s);
+  $("materialSwatches").innerHTML=[
+    [mi.inf[0],mi.inf[2]],[mi.fac[0],mi.fac[1]],[mi.roof[0],mi.roof[1]],["Bois intérieur","#7f6048"],["Chaux","#b9b1a3"]
+  ].map(x=>`<div class="swatch" style="background:${x[1]}">${x[0]}</div>`).join("");
+  $("lineageText").textContent=`La paroi ${mi.inf[0].toLowerCase()} apporte une filiation matérielle ancienne, tandis que la structure, l’étanchéité, les assemblages, la ventilation et le contrôle qualité restent contemporains. ${mi.inf[1]}.`;
+  const ornaments=[];
+  if(s.ornament>=2)ornaments.push("Encadrements de portes/fenêtres standardisés mais plus profonds.");
+  if(s.ornament>=4)ornaments.push("Plinthes et corniches démontables pouvant masquer des réseaux accessibles.");
+  if(s.ornament>=6)ornaments.push("Moulures préfabriquées légères, niches et arcs non structurels en modules.");
+  if(s.ornament>=8)ornaments.push("Boiseries, panneaux texturés, pierre ou terre crue en zones tactiles choisies.");
+  ornaments.push("Enduits de chaux ou terre sur supports compatibles pour éviter l’effet 'chantier industriel brut'.");
+  $("ornamentList").innerHTML=ornaments.map(x=>`<li>${x}</li>`).join("");
+
+  $("rulesBody").innerHTML=rules.map(r=>`<tr><td>${r.name}</td><td class="${r.ok?"ok":r.level}">${r.ok?"OK":r.level==="bad"?"À BLOQUER":"À VÉRIFIER"}</td><td>${r.detail}</td></tr>`).join("");
+  $("bomBody").innerHTML=bom.map(x=>`<tr><td><code>${x[0]}</code></td><td>${x[1]}</td><td>${x[2]}</td></tr>`).join("");
+  $("factorySteps").innerHTML=[
+    "Geler la configuration et produire un numéro de version.",
+    "Résoudre la compatibilité structure / paroi / toiture / façade.",
+    "Générer la nomenclature et les panneaux.",
+    "Préfabriquer noyau technique et chemins de maintenance.",
+    "Préparer kits de décoration standardisés selon niveau d’ornement.",
+    "Préparer supports de culture sans compromettre étanchéité ni sécurité.",
+    "Contrôle qualité par sous-ensemble.",
+    "Conditionner dans l’ordre du chantier et éditer le passeport logement."
+  ].map(x=>`<li>${x}</li>`).join("");
+  $("maintBody").innerHTML=[
+    ["Électricité","gaines/plinthes techniques","par tronçons","aucun câble inaccessible noyé sans nécessité"],
+    ["Plomberie","autour du noyau","tronçons et organes isolables","fuites détectables et accès rapide"],
+    ["Ventilation","trappe dédiée","module complet","filtres et ventilateurs remplaçables"],
+    ["Façade","fixations démontables","panneau par panneau","peau extérieure indépendante"],
+    ["Toiture","zones d’accès","éléments de couverture","culture séparée de la membrane d’étanchéité"],
+    ["Cultures","bacs autonomes","bac par bac","aucune racine en contact direct avec l’enveloppe"],
+    ["Décor","éléments rapportés","pièce par pièce","ornement non structurel et réversible"]
+  ].map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("");
+}
+function legend(){
+  $("mainLegend").innerHTML=Object.entries(roomNames).map(([k,v])=>`<span><i class="dot" style="background:${roomColors[k]}"></i>${v}</span>`).join("");
+}
+function recalc(){
+  const s=state(),d=derive(s),rules=rulesFor(s,d),bom=bomFor(s,d),plants=plantPlan(s,d),cost=estimate(s,d);
+  [["trad","tradVal"],["ornament","ornamentVal"],["foodtarget","foodVal"],["calm","calmVal"],["light","lightVal"],["bio","bioVal"],["mod","modVal"],["maint","maintVal"],["costPriority","costPriorityVal"],["rotation","rotVal"]].forEach(([a,b])=>$(b).textContent=s[a]);
+  $("zoomVal").textContent=(s.zoom/10).toFixed(1);
+  const invalid=rules.filter(r=>!r.ok&&r.level==="bad").length,warn=rules.filter(r=>!r.ok&&r.level!=="bad").length;
+  $("statusBadge").textContent=invalid?"HORS DOMAINE":warn?"À VÉRIFIER":"VALIDE PROTOTYPE";$("statusBadge").className="badge "+(invalid?"bad":warn?"warn":"ok");
+  $("modelTitle").textContent=labels[s.typology];$("modelCode").textContent=`Plateforme HV03 • ${codeFor(s)} • sauvegarde locale`;
+  $("kArea").textContent=`${s.area} m²`;$("kPeace").textContent=`${d.peace}/100`;$("kGrow").textContent=`${d.growEq.toFixed(1)} m²`;$("kYield").textContent=`~${d.yieldKg} kg/an`;$("kCost").textContent=money(cost);$("kParts").textContent=bom.length;
+  draw3D(s,d);drawPlan(s,d,"planSvg","plan");drawGrow(s,d);drawMood(s,d);drawSection(s,d);updateText(s,d,rules,bom,plants);renderCostAndCatalog(s,d);legend();
+  window.__HV={s,d,rules,bom,plants,cost,code:codeFor(s)};
+}
+function download(name,content,type="text/plain"){const b=new Blob([content],{type}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
+inputs.forEach(id=>$(id).addEventListener("input",recalc));
+$("generate").addEventListener("click",recalc);
+$("save").addEventListener("click",()=>{localStorage.setItem("habitat-vivant-v02",JSON.stringify(state()));$("save").textContent="Sauvé ✓";setTimeout(()=>$("save").textContent="Sauver localement",900);});
+$("reset").addEventListener("click",()=>{localStorage.removeItem("habitat-vivant-v02");location.reload();});
+$("print").addEventListener("click",()=>window.print());
+$("exportJson").addEventListener("click",()=>{recalc();const x=window.__HV;download(`${x.code}.json`,JSON.stringify({version:"0.3",platform:"HV03",configuration:x.s,derived:x.d,validation:x.rules,bom:x.bom,cultures:x.plants,estimated_cost:x.cost,cost_database_snapshot:COST_DB,warning:"Prototype conceptuel non certifié."},null,2),"application/json");});
+$("exportPlants").addEventListener("click",()=>{recalc();const x=window.__HV;const rows=[["zone","culture","raison","entretien","rendement"],...x.plants];const csv=rows.map(r=>r.map(v=>`"${String(v).replaceAll('"','""')}"`).join(";")).join("\n");download(`${x.code}-cultures.csv`,"\ufeff"+csv,"text/csv;charset=utf-8");});
+
+$("applyUpdate").addEventListener("click",()=>{
+  const key=$("updateKey").value.trim(), val=Number($("updateValue").value);
+  if(!key || !Number.isFinite(val)){alert("Indique une clé et une valeur numérique.");return;}
+  setPath(COST_DB,key,val);
+  UPDATE_HISTORY.unshift({
+    date:new Date().toISOString(),
+    type:$("updateType").value,
+    key,value:val,unit:$("updateUnit").value.trim(),
+    source:$("updateSource").value.trim(),
+    note:$("updateNote").value.trim()
+  });
+  saveDB(); recalc();
+});
+$("importPack").addEventListener("click",async()=>{
+  const f=$("packFile").files[0]; if(!f){alert("Choisis un fichier JSON.");return;}
+  try{
+    const data=JSON.parse(await f.text());
+    const payload=data.database||data.cost_database||data;
+    mergeDeep(COST_DB,payload,"",f.name);
+    saveDB(); recalc(); alert("Pack importé et intégré à la base locale.");
+  }catch(e){alert("Pack invalide : "+e.message);}
+});
+$("exportDatabase").addEventListener("click",()=>{
+  const payload={schema:"habitat-vivant-cost-db-v0.3",exported_at:new Date().toISOString(),database:COST_DB,history:UPDATE_HISTORY};
+  download(`habitat-vivant-base-couts-${new Date().toISOString().slice(0,10)}.json`,JSON.stringify(payload,null,2),"application/json");
+});
+$("optimizeCost").addEventListener("click",()=>{
+  const s=state(),d=derive(s),best=optimizeForCost(s,d);
+  if(!best)return;
+  $("infill").value=best.infill;$("facade").value=best.facade;$("roofmat").value=best.roofmat;$("structure").value=best.structure;
+  recalc();
+  alert(`Combinaison proposée : ${best.structure} / ${best.infill} / ${best.facade} / ${best.roofmat}\nCoût indicatif : ${money(best.cost)}\nÉco-indice moyen : ${best.eco.toFixed(0)}/100`);
+});
+
+document.querySelectorAll(".viewbtn").forEach(b=>b.addEventListener("click",()=>{
+$("applyUpdate").addEventListener("click",()=>{
+  const key=$("updateKey").value.trim(), val=Number($("updateValue").value);
+  if(!key || !Number.isFinite(val)){alert("Indique une clé et une valeur numérique.");return;}
+  setPath(COST_DB,key,val);
+  UPDATE_HISTORY.unshift({
+    date:new Date().toISOString(),
+    type:$("updateType").value,
+    key,value:val,unit:$("updateUnit").value.trim(),
+    source:$("updateSource").value.trim(),
+    note:$("updateNote").value.trim()
+  });
+  saveDB(); recalc();
+});
+$("importPack").addEventListener("click",async()=>{
+  const f=$("packFile").files[0]; if(!f){alert("Choisis un fichier JSON.");return;}
+  try{
+    const data=JSON.parse(await f.text());
+    const payload=data.database||data.cost_database||data;
+    mergeDeep(COST_DB,payload,"",f.name);
+    saveDB(); recalc(); alert("Pack importé et intégré à la base locale.");
+  }catch(e){alert("Pack invalide : "+e.message);}
+});
+$("exportDatabase").addEventListener("click",()=>{
+  const payload={schema:"habitat-vivant-cost-db-v0.3",exported_at:new Date().toISOString(),database:COST_DB,history:UPDATE_HISTORY};
+  download(`habitat-vivant-base-couts-${new Date().toISOString().slice(0,10)}.json`,JSON.stringify(payload,null,2),"application/json");
+});
+$("optimizeCost").addEventListener("click",()=>{
+  const s=state(),d=derive(s),best=optimizeForCost(s,d);
+  if(!best)return;
+  $("infill").value=best.infill;$("facade").value=best.facade;$("roofmat").value=best.roofmat;$("structure").value=best.structure;
+  recalc();
+  alert(`Combinaison proposée : ${best.structure} / ${best.infill} / ${best.facade} / ${best.roofmat}\nCoût indicatif : ${money(best.cost)}\nÉco-indice moyen : ${best.eco.toFixed(0)}/100`);
+});
+
+document.querySelectorAll(".viewbtn").forEach(x=>x.classList.remove("active"));document.querySelectorAll(".view").forEach(x=>x.classList.remove("active"));b.classList.add("active");$(b.dataset.view).classList.add("active");}));
+document.querySelectorAll(".tabbtn").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tabbtn").forEach(x=>x.classList.remove("active"));document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));b.classList.add("active");$(b.dataset.tab).classList.add("active");}));
+try{const saved=JSON.parse(localStorage.getItem("habitat-vivant-v02")||"null");if(saved)inputs.forEach(id=>{if(saved[id]!==undefined){if($(id).type==="checkbox")$(id).checked=!!saved[id];else $(id).value=saved[id];}});}catch(e){}
+recalc();
+</script>
+</body>
+</html>

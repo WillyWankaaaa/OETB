@@ -353,7 +353,7 @@
 
     var cArch = carte('Archives et sources');
     cArch.appendChild(el('p', null, 'Le référentiel v0.3 (master spec, registre des décisions, audit, recherches, inventaire) est préservé sans modification à la racine du dépôt. Les dossiers 02 à 17 restent intacts.'));
-    cArch.appendChild(el('p', null, 'Les prototypes historiques v0.1 à v0.4 (15_PROTOTYPES_LOGICIEL/) et le dossier SOURCES_ORIGINALES/ référencés par AGENTS.md sont absents de ce dépôt ; l\'INVENTAIRE_ET_VERIFICATIONS_v0.3.md en conserve les tailles et empreintes SHA-256 pour vérification ultérieure. Le noyau v0.5 ne les imite pas : les pratiques rejetées (J-001 à J-005) et les défauts d\'archive (A-11 à A-18) ne sont pas migrés.'));
+    cArch.appendChild(el('p', null, 'Les prototypes historiques v0.1 à v0.4 (SOURCES_ORIGINALES/ON_EST_TOUT_BIEN_WORK_HANDOFF/15_PROTOTYPES_LOGICIEL/) ont été restaurés depuis l\'archive de restauration : les 34 fichiers du handoff correspondent exactement aux tailles et empreintes SHA-256 de l\'INVENTAIRE_ET_VERIFICATIONS_v0.3.md (vérification automatique dans les tests). Les prototypes restent des archives de référence : le noyau v0.5 ne les imite pas et n\'importe pas leurs défauts (A-11 à A-18, J-001 à J-005) ; la matrice de coagulation est dans v05_coagulation/docs/MATRICE_PROTOTYPES_et_VERIFICATION.md.'));
     cArch.appendChild(el('p', 'note', 'Résultat du moteur : ' + modele.meta.moteur_version + ' · décisions respectées : ' + modele.meta.decisions_respectees.join(', ') + '.'));
     frag.appendChild(cArch);
 
