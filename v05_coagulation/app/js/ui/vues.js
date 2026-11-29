@@ -417,12 +417,55 @@
     return frag;
   }
 
+  /* ───────── Vue Variantes (vague D — familles de plans) ───────── */
+  function vueVariantes(donnees) {
+    var frag = document.createDocumentFragment();
+
+    var cIntro = carte('Familles de plans — comparaison sans score (D-003)');
+    cIntro.appendChild(el('p', 'note', 'Cinq familles de plans distinctes pour le même programme FAMILLE 95, toutes contraintes à la trame D-004 : variation de travée (B10/B12/B14), de nombre de niveaux et de répartition de la grille. Chaque variante passe par le modèle commun complet (géométrie, métrés, règles, économie DEMO). Comparaison multi-axes : aucun score, aucune hiérarchie automatique — le choix reste humain (N-009, EX-17).'));
+    frag.appendChild(cIntro);
+
+    var variantes = OETB.Variantes.generer(donnees);
+    var cTableau = carte('Variantes générées — ' + variantes.length + ' familles');
+    var lignes = variantes.map(function (v) {
+      if (!v.ok) {
+        return [v.libelle_fr, badge('INCONNU'), 'Entrée refusée par le noyau : ' + v.erreur, '—', '—', '—', '—', '—', '—'];
+      }
+      var r = v.resume;
+      var utile = el('td', 'nombre', fmt(r.utile_m2) + ' m²');
+      var ligne = [
+        el('strong', null, v.libelle_fr),
+        r.geometrie_version,
+        utile,
+        el('td', 'nombre', fmt(r.emprise_m2) + ' m²'),
+        el('td', 'nombre', fmt(r.cout_direct_demo, 'EUR')),
+        el('td', 'nombre', r.nb_chambres + (r.nb_chambres_manquantes > 0 ? ' (manque ' + r.nb_chambres_manquantes + ')' : '')),
+        el('td', 'nombre', r.duree_montage_jours === null ? '—' : r.duree_montage_jours + ' j'),
+        badge(r.surf_utile_statut || 'INCONNU'),
+        r.mode_autorise + ' · ' + r.nb_blocages + ' blocage(s) dur(s)'
+      ];
+      return ligne;
+    });
+    cTableau.appendChild(table(['Famille', 'Géométrie', 'Utile', 'Emprise', 'Coût direct DEMO', 'Chambres', 'Montage', 'Surface programme', 'Verdict'], lignes));
+    cTableau.appendChild(el('p', 'note', 'Aucune variante n\'est « constructible » : le verdict reste EXPLORATION tant que les blocages durs (sécurité incendie, réglementaire) ne sont pas traités par des procédures externes documentées (EX-11, D-013). Le coût est DEMO (J-003).'));
+    frag.appendChild(cTableau);
+
+    var cDetails = carte('Descriptions des familles');
+    variantes.forEach(function (v) {
+      cDetails.appendChild(el('p', null, v.libelle_fr + ' — ' + v.description + (v.ok ? ' (géométrie ' + v.resume.geometrie_version + ')' : '')));
+    });
+    frag.appendChild(cDetails);
+
+    return frag;
+  }
+
   OETB.Vues = {
     vueProgramme: vueProgramme,
     vueGeometrie: vueGeometrie,
     vueComposants: vueComposants,
     vueRegles: vueRegles,
     vueEconomie: vueEconomie,
-    vueEtat: vueEtat
+    vueEtat: vueEtat,
+    vueVariantes: vueVariantes
   };
 })(typeof window !== 'undefined' ? window : globalThis);

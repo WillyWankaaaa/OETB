@@ -106,6 +106,18 @@
     var aireCellule = arrondi3(b * p);
     var cellulesParNiveau = Math.ceil((e.surface_demandee_m2 / niveaux) / aireCellule);
     var grille = grillePour(cellulesParNiveau);
+    /* Géométrie v2 (vague D) : override de grille pour les familles de plans
+       (linéaire, plain-pied…). La trame D-004 reste la contrainte ; les
+       conséquences (surfaces, règles) sont évaluées honnêtement par le noyau. */
+    if (opt.grille) {
+      var go = opt.grille;
+      var gc = Number(go.cols);
+      var gr = Number(go.rows);
+      if (!isFinite(gc) || Math.round(gc) !== gc || gc < 1 || !isFinite(gr) || Math.round(gr) !== gr || gr < 1) {
+        throw new Error('Grille personnalisée invalide : cols et rows doivent être des entiers ≥ 1 (reçu : ' + go.cols + ' × ' + go.rows + ').');
+      }
+      grille = { cols: Math.round(gc), rows: Math.round(gr) };
+    }
     var cols = grille.cols;
     var rows = grille.rows;
     var cellulesGrille = cols * rows;
@@ -136,6 +148,42 @@
     var ouvertures = arrondi3(surfaceFenetres + surfacePorte);
     var mursNets = arrondi3(mursExt - ouvertures);
 
+    /* Ouvertures positionnées (géométrie v2, vague D) : une fenêtre par module
+       de façade (rythme F), centrée dans le module ; porte d'entrée sur la
+       façade ouest. Positions en mètres depuis l'angle — DEMO A_VÉRIFIER. */
+    var appuiFenetres = dimFab.fenetre_appui_demo_m || 1.0;
+    var facades = [
+      { cote: 'sud', longueur: L_ext, modules: cols, pas: b },
+      { cote: 'nord', longueur: L_ext, modules: cols, pas: b },
+      { cote: 'ouest', longueur: W_ext, modules: rows, pas: p },
+      { cote: 'est', longueur: W_ext, modules: rows, pas: p }
+    ];
+    var ouverturesPositionnees = [];
+    for (var niv = 0; niv < niveaux; niv++) {
+      for (var f = 0; f < facades.length; f++) {
+        var facade = facades[f];
+        for (var m = 0; m < facade.modules; m++) {
+          ouverturesPositionnees.push({
+            type: 'fenetre',
+            cote: facade.cote,
+            niveau: niv,
+            position_m: arrondi3(ep.facade + (m + 0.5) * facade.pas),
+            largeur_m: dimFab.fenetre_l_m,
+            hauteur_m: dimFab.fenetre_h_m,
+            appui_m: appuiFenetres
+          });
+        }
+      }
+    }
+    ouverturesPositionnees.push({
+      type: 'porte_entree',
+      cote: 'ouest',
+      niveau: 0,
+      position_m: arrondi3(0.65 * W_ext),
+      largeur_m: dimFab.porte_l_m,
+      hauteur_m: dimFab.porte_h_m
+    });
+
     var airePanneau = arrondi3(dimFab.panneau_mur_l_m * dimFab.panneau_mur_h_m);
     var nbPanneauxMurs = Math.ceil(mursNets / airePanneau);
     var mursFabriques = arrondi3(nbPanneauxMurs * airePanneau);
@@ -164,6 +212,12 @@
       hauteur_totale_m: hauteurTotale,
       dimensions_exterieures_m: { longueur: L_ext, largeur: W_ext },
       dimensions_fabriquees_demo: dimFab,
+      ouvertures_positionnees: {
+        statut: 'DEMO',
+        note: 'Une fenêtre par module de façade (rythme F), centrée ; porte d\'entrée à 0,65 × largeur sur la façade ouest. Positions DEMO A_VÉRIFIER (V05-012).',
+        ouvertures: ouverturesPositionnees,
+        provenance: 'geometrie#' + version
+      },
       surfaces: {
         demandee_m2: { valeur: e.surface_demandee_m2, provenance: 'entrée programme' },
         brute_cellules_m2: { valeur: surfaceBrute, provenance: 'geometrie#' + version },

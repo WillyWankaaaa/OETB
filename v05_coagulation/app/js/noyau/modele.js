@@ -2,7 +2,7 @@
   'use strict';
   var OETB = global.OETB = global.OETB || {};
 
-  var VERSION_MOTEUR = '0.5.4-alpha';
+  var VERSION_MOTEUR = '0.5.5-alpha';
 
   function construire(entrees, donnees) {
     var d = donnees || (global.OETB && global.OETB.DONNEES) || {};
@@ -18,7 +18,8 @@
       limites: limites,
       epaisseurs_demo_m: catalogue && catalogue.epaisseurs_demo_m,
       hauteur_niveau_demo_m: catalogue && catalogue.hauteur_niveau_demo_m,
-      dimensions_fabriquees_demo: catalogue && catalogue.dimensions_fabriquees_demo
+      dimensions_fabriquees_demo: catalogue && catalogue.dimensions_fabriquees_demo,
+      grille: (entrees && entrees.grille) || null
     });
 
     var programme = {

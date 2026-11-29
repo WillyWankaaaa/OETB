@@ -23,15 +23,18 @@
     };
   }
 
+  function donneesEffectives() {
+    return Object.assign({}, OETB.DONNEES, {
+      couts_demo: OETB.CoutsVivants.coutsEffectifs(OETB.DONNEES.couts_demo)
+    });
+  }
+
   function recalculer(entrees) {
     etat.entrees = entrees || presetParDefaut();
     etat.modele = null;
     etat.erreur = null;
     try {
-      var donnees = Object.assign({}, OETB.DONNEES, {
-        couts_demo: OETB.CoutsVivants.coutsEffectifs(OETB.DONNEES.couts_demo)
-      });
-      etat.modele = OETB.Modele.construire(etat.entrees, donnees);
+      etat.modele = OETB.Modele.construire(etat.entrees, donneesEffectives());
       OETB.Modele.validerModele(etat.modele);
     } catch (e) {
       etat.erreur = (e && e.message) || String(e);
@@ -67,6 +70,7 @@
       composants: function () { return OETB.Vues.vueComposants(etat.modele); },
       regles: function () { return OETB.Vues.vueRegles(etat.modele, etat.modeAvance); },
       economie: function () { return OETB.Vues.vueEconomie(etat.modele); },
+      variantes: function () { return OETB.Vues.vueVariantes(donneesEffectives()); },
       etat: function () { return OETB.Vues.vueEtat(etat.modele); }
     };
     contenu.appendChild(renderers[etat.vue]());
@@ -156,30 +160,26 @@
       ctx.stroke();
     }
 
-    ctx.strokeStyle = '#7a6a3a';
-    ctx.lineWidth = 3;
-    var moduleF = b;
-    for (var f1 = 0; f1 < g.cols; f1++) {
-      dessinerFenetre(X(f1 * b + b / 2), Y(0), X(f1 * b + b / 2), Y(0), 0);
-      dessinerFenetre(X(f1 * b + b / 2), Y(l), X(f1 * b + b / 2), Y(l), 0);
-    }
-    for (var f2 = 0; f2 < g.rows; f2++) {
-      dessinerFenetre(X(0), Y(f2 * p + p / 2), X(0), Y(f2 * p + p / 2), 0);
-      dessinerFenetre(X(L), Y(f2 * p + p / 2), X(L), Y(f2 * p + p / 2), 0);
-    }
-
-    if (niveau === 0) {
-      ctx.strokeStyle = '#8a6820';
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.moveTo(X(-0.2), Y(l * 0.65));
-      ctx.lineTo(X(-0.2), Y(l * 0.65 + 0.9));
-      ctx.stroke();
-      ctx.fillStyle = '#8a6820';
-      ctx.font = '12px Verdana, sans-serif';
-      ctx.textAlign = 'right';
-      ctx.fillText('entrée', X(-0.3), Y(l * 0.65 + 0.55));
-    }
+    /* Ouvertures positionnées (géométrie v2) : fenêtres centrées par module
+       de façade, porte d'entrée sur la façade ouest — positions réelles. */
+    var ouvertures = (g.ouvertures_positionnees && g.ouvertures_positionnees.ouvertures) || [];
+    ouvertures.filter(function (o) { return o.niveau === niveau && o.type === 'fenetre'; }).forEach(function (o) {
+      var demi = (o.largeur_m / 2) * echelle;
+      if (o.cote === 'nord') { dessinerSegment(X(o.position_m), Y(0), X(o.position_m), Y(0), demi, '#5898c0'); }
+      else if (o.cote === 'sud') { dessinerSegment(X(o.position_m), Y(l), X(o.position_m), Y(l), demi, '#5898c0'); }
+      else if (o.cote === 'ouest') { dessinerSegment(X(0), Y(o.position_m), X(0), Y(o.position_m), demi, '#5898c0'); }
+      else { dessinerSegment(X(L), Y(o.position_m), X(L), Y(o.position_m), demi, '#5898c0'); }
+    });
+    ouvertures.filter(function (o) { return o.niveau === niveau && o.type === 'porte_entree'; }).forEach(function (o) {
+      var demi = (o.largeur_m / 2) * echelle;
+      if (o.cote === 'ouest') {
+        dessinerSegment(X(0), Y(o.position_m), X(0), Y(o.position_m), demi, '#8a6820');
+        ctx.fillStyle = '#8a6820';
+        ctx.font = '12px Verdana, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText('entrée', X(-0.3), Y(o.position_m) + 4);
+      }
+    });
 
     ctx.fillStyle = '#6b6252';
     ctx.font = '13px Verdana, sans-serif';
@@ -192,16 +192,16 @@
     ctx.fillText(Math.round(l * 100) / 100 + ' m', -20, 0);
     ctx.restore();
 
-    function dessinerFenetre(x1, y1, x2, y2, orientation) {
-      ctx.strokeStyle = '#5898c0';
+    function dessinerSegment(x1, y1, x2, y2, demi, couleur) {
+      ctx.strokeStyle = couleur;
       ctx.lineWidth = Math.max(3, 0.12 * echelle);
       ctx.beginPath();
-      if (orientation === 0) {
-        ctx.moveTo(x1 - 0.45 * echelle, y1);
-        ctx.lineTo(x2 + 0.45 * echelle, y2);
+      if (Math.abs(y2 - y1) < 0.001) {
+        ctx.moveTo(x1 - demi, y1);
+        ctx.lineTo(x2 + demi, y2);
       } else {
-        ctx.moveTo(x1, y1 - 0.45 * echelle);
-        ctx.lineTo(x2, y2 + 0.45 * echelle);
+        ctx.moveTo(x1, y1 - demi);
+        ctx.lineTo(x2, y2 + demi);
       }
       ctx.stroke();
     }

@@ -20,7 +20,8 @@
     "fenetre_h_m": 1.2,
     "porte_l_m": 0.9,
     "porte_h_m": 2.1,
-    "statut": "A_VERIFIER"
+    "statut": "A_VERIFIER",
+    "fenetre_appui_demo_m": 1.0
   },
   "familles": [
     {

@@ -15,6 +15,7 @@ const fichiersNoyau = [
   'app/js/noyau/economie.js',
   'app/js/noyau/couts_vivants.js',
   'app/js/noyau/modele.js',
+  'app/js/noyau/variantes.js',
   'app/data/donnees.js',
   'tests/testeur.js',
   'tests/cas/auxiliaire.js'

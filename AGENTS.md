@@ -21,6 +21,13 @@ Règles additionnelles pour toute IA reprenant le travail :
 - La CI GitHub Actions (`.github/workflows/tests.yml`) exécute les 57 tests à chaque push/pull request.
 - Pour toute reprise de fonction : consulter la matrice de coagulation (même doc, §3–4) avant d'écrire du code ; réintégrer par le modèle de données commun, avec statuts et tests.
 
+## Mise à jour v0.5.5 — vague D : géométrie v2 (première partie)
+
+- **Override de grille (V05-012, PROVISOIRE)** : `Geometrie.deriver(entrees, trame, { grille: {cols, rows} })` — entiers ≥ 1, rejet explicite sinon ; la grille la plus carrée reste le comportement par défaut (preset FAMILLE 95 identique : utile 100,82 m², 36 333,60 € — régression gardée par test). `Modele.construire` transmet `entrees.grille`.
+- **Ouvertures positionnées** : `geometrie.ouvertures_positionnees` (DEMO A_VÉRIFIER) — une fenêtre par module de façade (rythme F) centrée, porte d'entrée à 0,65 × largeur sur la façade ouest, appui 1,0 m (nouvelle clé `fenetre_appui_demo_m` dans `dimensions_fabriquees_demo`, donnees.js régénéré). Le plan canvas dessine ces positions réelles.
+- **Familles de plans** : `Variantes.generer(donnees)` (`app/js/noyau/variantes.js`) — cinq familles (compacte, linéaire 1×4, plain-pied 2×4 N1, B10 3×2, B14 2×2) passant chacune par le modèle commun complet ; vue « Variantes » (comparaison multi-axes **sans score**, D-003/N-009/EX-17 ; verdicts honnêtes ; variante refusée signalée, jamais écartée en silence).
+- Tests : **82 cas** (6 nouveaux dans `tests/cas/variantes.test.js`), tous réussis ; valeurs de référence du preset inchangées.
+
 ## Mise à jour v0.5.4 — vague C : lecture du verdict
 
 - **Regroupement par cœurs (V05-011, PROVISOIRE)** : `Regles.grouperParCoeur(evaluations)` — préfixes de règles (PROG-/TRAME-/SEC-/REG-/MAINT-/ECO-) → six cœurs (programme d'usage, trame D-004, sécurité incendie, réglementaire, maintenance, économie) ; préfixe inconnu → « non classé », jamais perdu. Statut d'un cœur = pire statut de ses règles : résumé de lecture, **jamais un score global** (D-003).

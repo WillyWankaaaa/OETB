@@ -37,8 +37,9 @@ Chaque couche ne connaît que les objets renvoyés par les couches inférieures 
 ## 3. Flux de calcul
 
 1. `Trame` : valeurs D-004 (M 0,10 / P 0,30 / F 0,60 ; B10/B12/B14) + cadrage des entrées (bornes, multiples de P, rejet des travées hors trame).
-2. `Geometrie.deriver()` : grille `cols × rows` par niveau, dimensions extérieures, **surfaces EX-05** (demandée, brute, emprise, utile, parois, fabriquée + chute ; réglementaire INCONNU non inventé), version `G-…`.
+2. `Geometrie.deriver()` : grille `cols × rows` par niveau (auto : la plus carrée ; **override explicite possible, v0.5.5**), dimensions extérieures, **surfaces EX-05** (demandée, brute, emprise, utile, parois, fabriquée + chute ; réglementaire INCONNU non inventé), **ouvertures positionnées (v0.5.5)**, version `G-…`.
 3. `Geometrie.affecterEspaces()` : affectation déterministe (heuristique DEMO) ; cellule ≠ pièce (D-004).
+   Familles de plans (v0.5.5, vague D) : `Variantes.generer(donnees)` fait passer cinq familles (travée/niveaux/grille) par tout le flux ci-dessous et les compare en tableau multi-axes sans score (D-003).
 4. `Catalogue.deriverMetres()` : quantités par composant, toutes référencées à `geometrie.version`.
 5. `Regles.evaluerPack()` : évaluations SATISFAIT/NON_SATISFAIT/INCONNU/NON_APPLICABLE (EX-02) ; règle dure en INCONNU/NON_SATISFAIT → blocage constructif (EX-11) ; mode EXPLORATION ; pas de score global (D-003).
    Lecture du verdict (v0.5.4, vague C) : `Regles.grouperParCoeur()` résume les évaluations par cœurs (pire statut, jamais un score) et `Regles.prochaineActionUtile()` dérive une action des remèdes déclarés (jamais une validation inventée).
