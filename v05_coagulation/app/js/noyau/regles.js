@@ -78,6 +78,7 @@
       cause: cause,
       message: regle.message || null,
       remedies: regle.remedies || [],
+      pack_source: regle.pack_source || null,
       nature: 'SIMULATION_DEMO',
       source_refs: regle.source_refs || []
     };

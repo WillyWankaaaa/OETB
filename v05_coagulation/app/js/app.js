@@ -25,7 +25,8 @@
 
   function donneesEffectives() {
     return Object.assign({}, OETB.DONNEES, {
-      couts_demo: OETB.CoutsVivants.coutsEffectifs(OETB.DONNEES.couts_demo)
+      couts_demo: OETB.CoutsVivants.coutsEffectifs(OETB.DONNEES.couts_demo),
+      pack_regles_demo: OETB.ReglesVivantes.packEffectif(OETB.DONNEES.pack_regles_demo)
     });
   }
 
@@ -272,6 +273,41 @@
     recalculer(etat.entrees);
   }
 
+  /* ─── Packs de règles vivants (v0.5.6, EX-14) ─── */
+  function afficherMessageRegles(texte) {
+    document.getElementById('message-regles').textContent = texte;
+  }
+
+  function importerPackRegles(fichier) {
+    var lecteur = new FileReader();
+    lecteur.onload = function () {
+      var pack = null;
+      try {
+        pack = JSON.parse(lecteur.result);
+      } catch (e) {
+        afficherMessageRegles('Import refusé : fichier JSON illisible (' + ((e && e.message) || String(e)) + ').');
+        return;
+      }
+      var resultat = OETB.ReglesVivantes.importerEtAppliquer(pack, OETB.DONNEES.pack_regles_demo);
+      if (!resultat.ok) {
+        afficherMessageRegles('Import refusé : ' + resultat.erreurs.join(' '));
+      } else {
+        afficherMessageRegles('Pack de règles appliqué : ' + resultat.nom + ' — ' + resultat.appliquees.length + ' règle(s) appliquée(s)' + (resultat.quarantaine.length > 0 ? ', ' + resultat.quarantaine.length + ' en quarantaine (voir vue Règles).' : '.'));
+      }
+      recalculer(etat.entrees);
+    };
+    lecteur.onerror = function () {
+      afficherMessageRegles('Import refusé : lecture du fichier impossible.');
+    };
+    lecteur.readAsText(fichier);
+  }
+
+  function reinitialiserRegles() {
+    OETB.ReglesVivantes.reinitialiser();
+    afficherMessageRegles('Packs de règles réinitialisés : retour au pack canonique DEMO.');
+    recalculer(etat.entrees);
+  }
+
   function basculerModeAvance() {
     etat.modeAvance = !etat.modeAvance;
     document.getElementById('btn-mode').textContent = etat.modeAvance ? 'Mode simple' : 'Mode avancé';
@@ -288,6 +324,11 @@
       ev.target.value = '';
     });
     document.getElementById('btn-reset-couts').addEventListener('click', reinitialiserCouts);
+    document.getElementById('input-pack-regles').addEventListener('change', function (ev) {
+      if (ev.target.files && ev.target.files.length > 0) { importerPackRegles(ev.target.files[0]); }
+      ev.target.value = '';
+    });
+    document.getElementById('btn-reset-regles').addEventListener('click', reinitialiserRegles);
     recalculer(presetParDefaut());
   }
 

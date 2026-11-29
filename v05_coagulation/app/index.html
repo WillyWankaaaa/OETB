@@ -35,10 +35,17 @@
 </nav>
 
 <div id="barre-couts" class="barre-couts">
-  <span class="barre-couts-label">Base de coûts vivants :</span>
+  <span class="barre-couts-label">Coûts vivants :</span>
   <input id="input-pack" type="file" accept=".json,application/json" aria-label="Importer un pack de coûts JSON">
   <button id="btn-reset-couts" type="button">Revenir à la base DEMO</button>
   <span id="message-couts" class="barre-couts-message" role="status"></span>
+</div>
+
+<div id="barre-regles" class="barre-couts">
+  <span class="barre-couts-label">Packs de règles (EX-14, jamais de règle dure importable) :</span>
+  <input id="input-pack-regles" type="file" accept=".json,application/json" aria-label="Importer un pack de règles JSON">
+  <button id="btn-reset-regles" type="button">Revenir au pack DEMO</button>
+  <span id="message-regles" class="barre-couts-message" role="status"></span>
 </div>
 
 <main id="contenu" class="contenu"></main>

@@ -1,0 +1,17 @@
+{
+  "schema": "oetb-pack-regles-v0.5",
+  "nom": "EXEMPLE_DEMO",
+  "note": "Pack d'exemple v0.5.6 : règle de préférence FICTIVE de démonstration (J-003, heuristique). Jamais de règle dur dans un import (EX-10, EX-11).",
+  "regles": [
+    {
+      "id": "PROG-EMPRISE-URBAINE",
+      "severity": "PREFERENCE",
+      "status": "DRAFT",
+      "entree": "geometrie.surfaces.emprise_m2.valeur",
+      "logique": { "type": "max", "max": 80 },
+      "message": "Emprise au sol au plus 80 m² (hypothèse de parcelle urbaine — démonstration).",
+      "remedies": ["Réduire la grille ou repasser sur deux niveaux", "Revoir l'implantation"],
+      "source_refs": ["EXEMPLE_DEMO (pack d'exemple v0.5.6, hypothèse DEMO)"]
+    }
+  ]
+}

@@ -25,6 +25,9 @@ Le noyau est déterministe, hors ligne, sans dépendance (D-002) ; les données 
 │ Coûts vivants (js/noyau/couts_vivants.js, v0.5.3) — packs  │
 │  de coûts importés, quarantaine, héritages v0.3/v0.4       │
 │  archivés, historique, persistance locale                  │
+│ Règles vivants (js/noyau/regles_vivantes.js, v0.5.6) —     │
+│  packs de règles importés (EX-14), quarantaine motivée,    │
+│  règles dures jamais importables (EX-10/EX-11/N-002)       │
 ├──────────────┴───────────────┴──────────────┴──────────────┤
 │ Statuts (js/noyau/statuts.js) — vocabulaires v0.3 partagés │
 ├────────────────────────────────────────────────────────────┤
@@ -41,11 +44,11 @@ Chaque couche ne connaît que les objets renvoyés par les couches inférieures 
 3. `Geometrie.affecterEspaces()` : affectation déterministe (heuristique DEMO) ; cellule ≠ pièce (D-004).
    Familles de plans (v0.5.5, vague D) : `Variantes.generer(donnees)` fait passer cinq familles (travée/niveaux/grille) par tout le flux ci-dessous et les compare en tableau multi-axes sans score (D-003).
 4. `Catalogue.deriverMetres()` : quantités par composant, toutes référencées à `geometrie.version`.
-5. `Regles.evaluerPack()` : évaluations SATISFAIT/NON_SATISFAIT/INCONNU/NON_APPLICABLE (EX-02) ; règle dure en INCONNU/NON_SATISFAIT → blocage constructif (EX-11) ; mode EXPLORATION ; pas de score global (D-003).
+5. `Regles.evaluerPack()` : évaluations SATISFAIT/NON_SATISFAIT/INCONNU/NON_APPLICABLE (EX-02) ; règle dure en INCONNU/NON_SATISFAIT → blocage constructif (EX-11) ; mode EXPLORATION ; pas de score global (D-003). Packs de règles vivants (v0.5.6, vague E) : `ReglesVivantes.packEffectif()` fournit le pack canonique DEMO ou le pack enrichi par les imports (`pack_source: 'PACK_IMPORT:<nom>'`, `meta.base_regles`) ; **une règle HARD_SAFETY/HARD_REGULATORY importée est toujours mise en quarantaine** — un import ne peut ni créer ni résoudre un blocage dur (EX-10/EX-11/N-002) ; le pack canonique n'est jamais mute (V05-013).
    Lecture du verdict (v0.5.4, vague C) : `Regles.grouperParCoeur()` résume les évaluations par cœurs (pire statut, jamais un score) et `Regles.prochaineActionUtile()` dérive une action des remèdes déclarés (jamais une validation inventée).
 6. `CoutsVivants.coutsEffectifs()` (v0.5.3) : la base de coûts passée à l'économie est la base canonique DEMO ou la base effective enrichie par les packs importés (`prix_unitaires_demo` remplacés, `source: 'PACK_IMPORT:<nom>'`, `packs_appliques`) ; la base canonique n'est jamais mutee (V05-010).
 7. `Economie.assembler()` : coût direct = Σ métrés × prix DEMO ; cinq objets EX-20 ; inconnus exclus des totaux et listés (EX-21, J-003).
-8. `Modele.construire()` : assemble tout, avec `meta` (nature, décisions respectées, `base_couts` {mode, packs}) et `validation_constructive.disponible = false` (D-013, EX-12).
+8. `Modele.construire()` : assemble tout, avec `meta` (nature, décisions respectées, `base_couts` {mode, packs}, `base_regles` {mode, packs}) et `validation_constructive.disponible = false` (D-013, EX-12).
 
 ## 4. Découpage géométrique (convention V05-003, DEMO)
 

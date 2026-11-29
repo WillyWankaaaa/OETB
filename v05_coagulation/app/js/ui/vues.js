@@ -293,13 +293,38 @@
           res,
           el('td', 'nombre', e.valeur_evaluee === null ? '—' : fmt(e.valeur_evaluee)),
           e.cause || e.message || '',
-          (e.remedies || []).join(' · ')
+          (e.remedies || []).join(' · '),
+          e.pack_source || 'pack canonique'
         ];
       });
-      cEval.appendChild(table(['Règle', 'Sévérité', 'Résultat', 'Valeur', 'Message / cause', 'Remèdes'], lignes));
+      cEval.appendChild(table(['Règle', 'Sévérité', 'Résultat', 'Valeur', 'Message / cause', 'Remèdes', 'Source'], lignes));
       cEval.appendChild(el('p', 'note', 'Nature de chaque évaluation : ' + modele.regles.nature + '. Un SATISFAIT est un résultat interne de simulation dans le périmètre affiché, pas une conformité (EX-24, D-013).'));
       frag.appendChild(cEval);
     }
+
+    var baseRegles = OETB.ReglesVivantes.etatBase();
+    var cPacks = carte('Packs de règles vivants (import local, EX-14)');
+    cPacks.appendChild(el('p', 'note', 'Base active : ' + (modele.meta.base_regles ? modele.meta.base_regles.mode : 'CANONIQUE_DEMO') + '. Une règle importée remplace la règle canonique de même identifiant (traçée « Source » dans le tableau détaillé) ; les règles dur (sécurité, réglementaire) ne sont JAMAIS importables (EX-10, EX-11, N-002).'));
+    if (baseRegles.packs_importes.length > 0) {
+      var lignesPacks = baseRegles.packs_importes.map(function (pk) {
+        return [
+          pk.nom,
+          pk.horodatage,
+          el('td', 'nombre', String(pk.nb_regles_appliquees)),
+          el('td', 'nombre', String(pk.nb_quarantaine))
+        ];
+      });
+      cPacks.appendChild(table(['Pack importé', 'Horodatage', 'Règles appliquées', 'Quarantaine'], lignesPacks));
+    } else {
+      cPacks.appendChild(el('p', null, 'Aucun pack importé : le pack canonique DEMO est utilisé tel quel.'));
+    }
+    if (baseRegles.historique.length > 0) {
+      var lignesHist = baseRegles.historique.map(function (h) {
+        return [h.date, h.type, typeof h.details === 'string' ? h.details : JSON.stringify(h.details)];
+      });
+      cPacks.appendChild(table(['Date', 'Événement', 'Détails'], lignesHist));
+    }
+    frag.appendChild(cPacks);
 
     return frag;
   }

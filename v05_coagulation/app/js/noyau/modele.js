@@ -2,7 +2,7 @@
   'use strict';
   var OETB = global.OETB = global.OETB || {};
 
-  var VERSION_MOTEUR = '0.5.5-alpha';
+  var VERSION_MOTEUR = '0.5.6-alpha';
 
   function construire(entrees, donnees) {
     var d = donnees || (global.OETB && global.OETB.DONNEES) || {};
@@ -37,6 +37,7 @@
 
     var valeurs = {
       'geometrie.surfaces.utile_calculee_m2': geometrie.surfaces.utile_calculee_m2.valeur,
+      'geometrie.surfaces.emprise_m2.valeur': geometrie.surfaces.emprise_m2.valeur,
       'geometrie.niveaux': geometrie.niveaux,
       'geometrie.travee_m': geometrie.travee_m,
       'espaces.nb_chambres': geometrie.espaces.nb_chambres,
@@ -57,6 +58,10 @@
         base_couts: {
           mode: (couts && couts.packs_appliques && couts.packs_appliques.length > 0) ? 'PACK_IMPORT' : 'CANONIQUE_DEMO',
           packs: (couts && couts.packs_appliques) || []
+        },
+        base_regles: {
+          mode: (pack && pack.packs_importes && pack.packs_importes.length > 0) ? 'PACK_IMPORT' : 'CANONIQUE_DEMO',
+          packs: (pack && pack.packs_importes) || []
         },
         refs_convergence: ['EX-05', 'EX-06', 'EX-20', 'EX-21', 'A-13', 'N-007']
       },

@@ -21,6 +21,14 @@ Règles additionnelles pour toute IA reprenant le travail :
 - La CI GitHub Actions (`.github/workflows/tests.yml`) exécute les 57 tests à chaque push/pull request.
 - Pour toute reprise de fonction : consulter la matrice de coagulation (même doc, §3–4) avant d'écrire du code ; réintégrer par le modèle de données commun, avec statuts et tests.
 
+## Mise à jour v0.5.6 — vague E : import contrôlé de packs de règles (EX-14)
+
+- **Import de packs de règles JSON (V05-013, PROVISOIRE)** : module noyau `app/js/noyau/regles_vivantes.js` (`OETB.ReglesVivantes`), sur le modèle des coûts vivants (v0.5.3). Schéma natif `oetb-pack-regles-v0.5` : `nom` + `regles` avec id, severity, status (DRAFT/REVIEWED/VALIDATED/RETIRED), entree (chemin de valeur), logique (types `donnees_presentes`, `entre_bornes`, `max`, `min`, `min_ref`, `inclut`), message, remedies, **source_refs (tableau non vide — toute affirmation porte sa source)**.
+- **Garde-fou central (EX-10, EX-11, N-002)** : une règle HARD_SAFETY ou HARD_REGULATORY n'est **JAMAIS importable** — quarantaine motivée ; un import ne peut ni créer ni résoudre un blocage dur. Sécurité et réglementaire passent uniquement par des procédures documentées et publiées.
+- Quarantaine motivée pour toute règle invalide (sévérité/statut inconnus, type de logique non reconnu, bornes inversées, remedies non tableau, source_refs vide) ; les règles valides d'un même pack sont quand même appliquées. Doublon d'id : seule la première entrée compte. Clés dangereuses → rejet total (S-09). Schéma inconnu/absent → rejet (EX-14).
+- Traçabilité : chaque règle appliquée porte `pack_source: 'PACK_IMPORT:<nom>'` + `date_application` ; remplacement-par-id ou ajout dans le pack effectif ; **le pack canonique `OETB.DONNEES.pack_regles_demo` n'est jamais mute** ; `Regles.evaluerRegle` expose `pack_source` ; `Modele.construire` ajoute `meta.base_regles {mode, packs}` et expose désormais `geometrie.surfaces.emprise_m2.valeur` aux entrées de règles. UI : seconde barre d'import persistante (auditeurs enregistrés une seule fois — A-18), carte « Packs de règles vivants » en lecture seule dans la vue Règles, colonne Source du tableau avancé.
+- Tests : **90 cas** (8 nouveaux dans `tests/cas/regles_import.test.js`), tous réussis ; valeurs de référence FAMILLE 95 inchangées. Pack d'exemple : `app/data/exemples/pack_regles_exemple_v05.json` (règle PREFERENCE fictive, J-003).
+
 ## Mise à jour v0.5.5 — vague D : géométrie v2 (première partie)
 
 - **Override de grille (V05-012, PROVISOIRE)** : `Geometrie.deriver(entrees, trame, { grille: {cols, rows} })` — entiers ≥ 1, rejet explicite sinon ; la grille la plus carrée reste le comportement par défaut (preset FAMILLE 95 identique : utile 100,82 m², 36 333,60 € — régression gardée par test). `Modele.construire` transmet `entrees.grille`.
