@@ -90,6 +90,61 @@
     return { cols: cols, rows: rows };
   }
 
+  function repeter(valeur, fois) {
+    var liste = [];
+    for (var i = 0; i < fois; i++) { liste.push(valeur); }
+    return liste;
+  }
+
+  function somme(liste) {
+    var s = 0;
+    for (var i = 0; i < liste.length; i++) { s += liste[i]; }
+    return s;
+  }
+
+  /* Géométrie v2 suite (V05-014) : validation d'une liste de travées mixtes.
+     Chaque valeur doit appartenir à la trame D-004 (B10/B12/B14). */
+  function validerListeTravees(liste, trameBrute, libelle) {
+    if (!Array.isArray(liste) || liste.length === 0) {
+      throw new Error(libelle + ' invalide : attendu un tableau non vide de travées de la trame D-004.');
+    }
+    var disponibles = traveesDisponibles(trameBrute);
+    return liste.map(function (v) {
+      var x = Number(v);
+      if (!isFinite(x)) {
+        throw new Error(libelle + ' invalide : valeur non numérique (' + v + ').');
+      }
+      var trouvee = disponibles.filter(function (d) { return proche(d, x); });
+      if (trouvee.length === 0) {
+        throw new Error(libelle + ' : travée ' + x + ' m hors trame D-004 (disponibles : ' + disponibles.join(' / ') + ' m).');
+      }
+      return trouvee[0];
+    });
+  }
+
+  /* Géométrie v2 suite (V05-014) : validation d'une liste de profondeurs mixtes.
+     Chaque valeur doit respecter les limites et le pas P de la trame. */
+  function validerListeProfondeurs(liste, limites, libelle) {
+    if (!Array.isArray(liste) || liste.length === 0) {
+      throw new Error(libelle + ' invalide : attendu un tableau non vide de profondeurs.');
+    }
+    var min = (limites && limites.profondeur_min_m) || 2.4;
+    var max = (limites && limites.profondeur_max_m) || 6.0;
+    return liste.map(function (v) {
+      var x = Number(v);
+      if (!isFinite(x) || x <= 0) {
+        throw new Error(libelle + ' invalide : valeur non numérique (' + v + ').');
+      }
+      if (x < min || x > max) {
+        throw new Error(libelle + ' : profondeur ' + x + ' m hors limites (' + min + ' à ' + max + ' m).');
+      }
+      if (!estMultiple(x, 0.3)) {
+        throw new Error(libelle + ' : profondeur ' + x + ' m hors pas P (multiple de 0,30 m requis).');
+      }
+      return arrondi3(x);
+    });
+  }
+
   function deriver(entrees, trameBrute, options) {
     var t = validerTrame(trameBrute);
     var opt = options || {};
@@ -103,7 +158,26 @@
     var p = e.profondeur_m;
     var niveaux = e.niveaux;
 
-    var aireCellule = arrondi3(b * p);
+    /* Géométrie v2 suite (vague F, V05-014) : travées mixtes par façade.
+       Une largeur de travée par colonne (façades sud/nord) et une profondeur
+       par ligne (façades ouest/est), chaque valeur tirée de la trame D-004.
+       La grille reste la contrainte ; les conséquences (surfaces, cloisons,
+       ouvertures, aires par espace) sont dérivées honnêtement de la liste.
+       Sans grille explicite, la grille automatique est calculée sur l'aire de
+       cellule MINIMALE (conservateur). */
+    var traveesCols = null;
+    var profondeursRows = null;
+    if (opt.travees_mixtes !== undefined && opt.travees_mixtes !== null) {
+      traveesCols = validerListeTravees(opt.travees_mixtes, t, 'Liste de travées mixtes');
+    }
+    if (opt.profondeurs_mixtes !== undefined && opt.profondeurs_mixtes !== null) {
+      profondeursRows = validerListeProfondeurs(opt.profondeurs_mixtes, opt.limites, 'Liste de profondeurs mixtes');
+    }
+    var mixte = traveesCols !== null || profondeursRows !== null;
+
+    var bMin = traveesCols ? Math.min.apply(null, traveesCols) : b;
+    var pMin = profondeursRows ? Math.min.apply(null, profondeursRows) : p;
+    var aireCellule = arrondi3(bMin * pMin);
     var cellulesParNiveau = Math.ceil((e.surface_demandee_m2 / niveaux) / aireCellule);
     var grille = grillePour(cellulesParNiveau);
     /* Géométrie v2 (vague D) : override de grille pour les familles de plans
@@ -117,19 +191,38 @@
         throw new Error('Grille personnalisée invalide : cols et rows doivent être des entiers ≥ 1 (reçu : ' + go.cols + ' × ' + go.rows + ').');
       }
       grille = { cols: Math.round(gc), rows: Math.round(gr) };
+    } else if (mixte) {
+      /* V05-014 : une liste de travées fixe cols à sa longueur ; une liste de
+         profondeurs fixe rows. L'axe restant est complété de façon conservatrice
+         (aire de cellule minimale). */
+      var colsAuto = traveesCols ? traveesCols.length : grille.cols;
+      var rowsAuto = profondeursRows ? profondeursRows.length : Math.max(1, Math.ceil(cellulesParNiveau / colsAuto));
+      grille = { cols: colsAuto, rows: rowsAuto };
     }
+    if (traveesCols && grille.cols !== traveesCols.length) {
+      throw new Error('Incohérence travées mixtes / grille : ' + traveesCols.length + ' travées pour une grille de ' + grille.cols + ' colonnes.');
+    }
+    if (profondeursRows && grille.rows !== profondeursRows.length) {
+      throw new Error('Incohérence profondeurs mixtes / grille : ' + profondeursRows.length + ' profondeurs pour une grille de ' + grille.rows + ' lignes.');
+    }
+
     var cols = grille.cols;
     var rows = grille.rows;
     var cellulesGrille = cols * rows;
 
-    var L_ext = arrondi3(cols * b + 2 * ep.facade);
-    var W_ext = arrondi3(rows * p + 2 * ep.facade);
+    var traveesColsFin = traveesCols || repeter(b, cols);
+    var profondeursRowsFin = profondeursRows || repeter(p, rows);
+    var sommeB = arrondi3(somme(traveesColsFin));
+    var sommeP = arrondi3(somme(profondeursRowsFin));
+
+    var L_ext = arrondi3(sommeB + 2 * ep.facade);
+    var W_ext = arrondi3(sommeP + 2 * ep.facade);
     var emprise = arrondi3(L_ext * W_ext);
 
-    var aireNiveau = arrondi3(cols * b * rows * p);
+    var aireNiveau = arrondi3(sommeB * sommeP);
     var surfaceBrute = arrondi3(aireNiveau * niveaux);
 
-    var longueurCloisonsParNiveau = arrondi3((cols - 1) * rows * p + (rows - 1) * cols * b);
+    var longueurCloisonsParNiveau = arrondi3((cols - 1) * sommeP + (rows - 1) * sommeB);
     var croisementsCloisonsParNiveau = (cols - 1) * (rows - 1);
     var longueurCloisonsNetteParNiveau = arrondi3(longueurCloisonsParNiveau - croisementsCloisonsParNiveau * ep.cloison);
     var cloisonsEmprise = arrondi3(longueurCloisonsNetteParNiveau * ep.cloison * niveaux);
@@ -153,25 +246,28 @@
        façade ouest. Positions en mètres depuis l'angle — DEMO A_VÉRIFIER. */
     var appuiFenetres = dimFab.fenetre_appui_demo_m || 1.0;
     var facades = [
-      { cote: 'sud', longueur: L_ext, modules: cols, pas: b },
-      { cote: 'nord', longueur: L_ext, modules: cols, pas: b },
-      { cote: 'ouest', longueur: W_ext, modules: rows, pas: p },
-      { cote: 'est', longueur: W_ext, modules: rows, pas: p }
+      { cote: 'sud', longueur: L_ext, modules: cols, pasModules: traveesColsFin },
+      { cote: 'nord', longueur: L_ext, modules: cols, pasModules: traveesColsFin },
+      { cote: 'ouest', longueur: W_ext, modules: rows, pasModules: profondeursRowsFin },
+      { cote: 'est', longueur: W_ext, modules: rows, pasModules: profondeursRowsFin }
     ];
     var ouverturesPositionnees = [];
     for (var niv = 0; niv < niveaux; niv++) {
       for (var f = 0; f < facades.length; f++) {
         var facade = facades[f];
+        var cumul = 0;
         for (var m = 0; m < facade.modules; m++) {
+          var pasM = facade.pasModules[m];
           ouverturesPositionnees.push({
             type: 'fenetre',
             cote: facade.cote,
             niveau: niv,
-            position_m: arrondi3(ep.facade + (m + 0.5) * facade.pas),
+            position_m: arrondi3(ep.facade + cumul + pasM / 2),
             largeur_m: dimFab.fenetre_l_m,
             hauteur_m: dimFab.fenetre_h_m,
             appui_m: appuiFenetres
           });
+          cumul += pasM;
         }
       }
     }
@@ -189,7 +285,14 @@
     var mursFabriques = arrondi3(nbPanneauxMurs * airePanneau);
     var chuteMurs = arrondi3(mursFabriques - mursNets);
 
-    var version = 'G-' + Math.round(b * 100) + '-' + Math.round(p * 100) + '-' + cols + 'x' + rows + '-N' + niveaux +
+    var prefixeVersion;
+    if (mixte) {
+      prefixeVersion = 'G-TM' + traveesColsFin.map(function (x) { return Math.round(x * 100); }).join('+') +
+        '-' + profondeursRowsFin.map(function (x) { return Math.round(x * 100); }).join('+');
+    } else {
+      prefixeVersion = 'G-' + Math.round(b * 100) + '-' + Math.round(p * 100);
+    }
+    var version = prefixeVersion + '-' + cols + 'x' + rows + '-N' + niveaux +
       '-EF' + Math.round(ep.facade * 100) + '-EC' + Math.round(ep.cloison * 100);
 
     var geometrie = {
@@ -200,6 +303,9 @@
       entrees: e,
       travee_m: b,
       profondeur_m: p,
+      travees_cols_m: traveesColsFin.slice(),
+      profondeurs_rows_m: profondeursRowsFin.slice(),
+      travees_mixtes: mixte,
       cols: cols,
       rows: rows,
       niveaux: niveaux,
@@ -263,6 +369,15 @@
     var niveaux = geometrie.niveaux;
     var cellulesNiveau = cols * rows;
     var chambres = Math.max(0, Math.round((programme && programme.chambres_souhaitees) || 0));
+    var tc = geometrie.travees_cols_m;
+    var pr = geometrie.profondeurs_rows_m;
+
+    /* V05-014 : aire réelle de chaque cellule (b_col × p_ligne) quand la
+       géométrie est à travées mixtes ; aire uniforme sinon. */
+    function aireCellule(cellule) {
+      if (tc && pr) { return arrondi3(tc[cellule.col] * pr[cellule.row]); }
+      return geometrie.aire_cellule_m2;
+    }
 
     var cellules = [];
     for (var r = 0; r < rows; r++) {
@@ -281,7 +396,9 @@
         curseur++;
       }
       if (liste.length > 0) {
-        espaces.push({ type: type, libelle_fr: libelle, niveau: niveau, cellules: liste });
+        var aire = 0;
+        for (var k = 0; k < liste.length; k++) { aire += aireCellule(liste[k]); }
+        espaces.push({ type: type, libelle_fr: libelle, niveau: niveau, cellules: liste, aire_m2: arrondi3(aire) });
       }
     }
 
@@ -320,7 +437,7 @@
     }
 
     var chambresEspaces = espaces.filter(function (es) { return es.type === 'chambre'; });
-    var airesChambres = chambresEspaces.map(function (es) { return es.cellules.length * geometrie.aire_cellule_m2; });
+    var airesChambres = chambresEspaces.map(function (es) { return es.aire_m2; });
     var aireChambreMin = airesChambres.length ? Math.min.apply(null, airesChambres) : null;
 
     var affectation = {

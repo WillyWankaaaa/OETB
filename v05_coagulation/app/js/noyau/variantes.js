@@ -46,6 +46,12 @@
         libelle_fr: 'Grande travée B14',
         description: 'Travée 4,20 m, grille 2×2 (3 cellules/niveau nécessaires), deux niveaux — grandes portées, cellules de 17,64 m².',
         entrees: { travee_m: 4.2 }
+      },
+      {
+        id: 'PLAN-TRAVEES-MIXTES',
+        libelle_fr: 'Travées mixtes B10+B12',
+        description: 'Grille 2×2, deux niveaux, travées 3,00 m et 3,60 m sur la longueur — deux portées différentes dans une même trame (V05-014).',
+        entrees: { travees_mixtes: [3.0, 3.6], grille: { cols: 2, rows: 2 } }
       }
     ];
   }
@@ -67,7 +73,9 @@
         niveaux: (def.entrees && def.entrees.niveaux) || (programme && programme.niveaux) || 1,
         travee_m: (def.entrees && def.entrees.travee_m) || (trame && trame.travee_m),
         profondeur_m: trame && trame.profondeur_m,
-        grille: (def.entrees && def.entrees.grille) || null
+        grille: (def.entrees && def.entrees.grille) || null,
+        travees_mixtes: (def.entrees && def.entrees.travees_mixtes) || null,
+        profondeurs_mixtes: (def.entrees && def.entrees.profondeurs_mixtes) || null
       };
 
       try {

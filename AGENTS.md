@@ -21,6 +21,14 @@ Règles additionnelles pour toute IA reprenant le travail :
 - La CI GitHub Actions (`.github/workflows/tests.yml`) exécute les 57 tests à chaque push/pull request.
 - Pour toute reprise de fonction : consulter la matrice de coagulation (même doc, §3–4) avant d'écrire du code ; réintégrer par le modèle de données commun, avec statuts et tests.
 
+## Mise à jour v0.5.7 — vague F : géométrie v2 suite (travées mixtes par façade)
+
+- **Travées mixtes (V05-014, PROVISOIRE)** : `Geometrie.deriver(entrees, trame, { travees_mixtes: [b1, …], profondeurs_mixtes: [p1, …] })` — une largeur de travée par colonne (façades sud/nord) et une profondeur par ligne (façades ouest/est), chaque valeur tirée de la trame D-004 (B10/B12/B14 ; profondeurs dans les limites, multiples du pas P — rejet explicite sinon). Longueur, largeur, emprise, aire de niveau, cloisons et ouvertures positionnées dérivées des sommes et du pas réel de chaque module ; version `G-TM<b1+…>-<p1+…>-…` quand mixte, format inchangé sinon (non-régression testée).
+- Une liste fixe cols (resp. rows) à sa longueur ; sans grille explicite, l'axe restant est complété de façon conservatrice (aire de cellule minimale). Incohérence liste/grille rejetée avec erreur explicite.
+- **Aires réelles par espace** : chaque espace porte désormais `aire_m2` (somme des aires de ses cellules b_col × p_ligne) ; `aire_cellule_min_m2` reste honnête. Sans liste, comportement identique à l'avant.
+- Exercé de bout en bout par une **sixième famille de plans** `PLAN-TRAVEES-MIXTES` (B10+B12, grille 2×2, deux niveaux) : utile 92,30 m² — première évaluation **SATISFAIT** sur PROG-SURF-UTILE (90–100), coût direct DEMO 35 563,20 €, verdict toujours EXPLORATION, jamais constructible (D-013).
+- Tests : **99 cas** (9 nouveaux dans `tests/cas/travees_mixtes.test.js`), tous réussis ; valeurs de référence du preset inchangées (utile 100,82 m², 36 333,60 €).
+
 ## Mise à jour v0.5.6 — vague E : import contrôlé de packs de règles (EX-14)
 
 - **Import de packs de règles JSON (V05-013, PROVISOIRE)** : module noyau `app/js/noyau/regles_vivantes.js` (`OETB.ReglesVivantes`), sur le modèle des coûts vivants (v0.5.3). Schéma natif `oetb-pack-regles-v0.5` : `nom` + `regles` avec id, severity, status (DRAFT/REVIEWED/VALIDATED/RETIRED), entree (chemin de valeur), logique (types `donnees_presentes`, `entre_bornes`, `max`, `min`, `min_ref`, `inclut`), message, remedies, **source_refs (tableau non vide — toute affirmation porte sa source)**.
