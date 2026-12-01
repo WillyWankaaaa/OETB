@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Habitat Paramétrique — Prototype hors ligne</title>
+<style>
+:root{
+  --bg:#0f1115;--panel:#171a21;--panel2:#1f2430;--text:#eef2f7;--muted:#9da7b4;
+  --line:#303847;--ok:#5fd38d;--warn:#f1c75b;--bad:#ff7b7b;--accent:#8bb7ff;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
+header{position:sticky;top:0;z-index:10;background:#0f1115e8;backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:14px 18px}
+header h1{font-size:18px;margin:0 0 4px}
+header p{margin:0;color:var(--muted);font-size:13px}
+main{display:grid;grid-template-columns:minmax(310px,390px) 1fr;gap:16px;padding:16px;max-width:1600px;margin:auto}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+h2{font-size:16px;margin:0 0 12px} h3{font-size:14px;margin:18px 0 8px}
+label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
+.control{margin-bottom:12px}
+input,select,button,textarea{
+  width:100%;border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:var(--text);
+  padding:9px 10px;font:inherit
+}
+input[type="range"]{padding:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+button{cursor:pointer;background:#263044}
+button:hover{border-color:#56647a}
+button.primary{background:#315e9d;border-color:#477fc9}
+button.danger{background:#4a2a2a}
+.row{display:flex;gap:8px;align-items:center}
+.badge{display:inline-block;padding:4px 8px;border-radius:999px;font-size:12px;border:1px solid var(--line);background:var(--panel2)}
+.ok{color:var(--ok)} .warn{color:var(--warn)} .bad{color:var(--bad)}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(100px,1fr));gap:10px}
+.kpi{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px}
+.kpi .v{font-size:20px;font-weight:700}.kpi .l{font-size:11px;color:var(--muted);margin-top:4px}
+section.block{margin-top:14px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600}
+#plan{width:100%;min-height:320px;background:#11151c;border:1px solid var(--line);border-radius:12px}
+small,.muted{color:var(--muted)}
+ul{margin:8px 0;padding-left:18px}
+.notice{padding:10px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);font-size:12px}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}
+.tabbtn{width:auto;padding:7px 10px}
+.tabbtn.active{border-color:var(--accent);color:#fff}
+.tab{display:none}.tab.active{display:block}
+code{background:#11151c;padding:2px 5px;border-radius:5px}
+footer{padding:0 16px 20px;max-width:1600px;margin:auto;color:var(--muted);font-size:12px}
+@media(max-width:900px){main{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}}
+@media print{
+  header,.controls,.tabs,.actions,footer{display:none!important}
+  body{background:white;color:black}
+  main{display:block;padding:0}
+  .panel,.kpi,#plan{border-color:#bbb;background:white}
+  .muted,small,label,th{color:#555}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Habitat Paramétrique — Prototype hors ligne v0.1</h1>
+  <p>Moteur déterministe local : aucun compte, aucune API, aucune IA, aucune connexion requise.</p>
+</header>
+
+<main>
+  <aside class="panel controls">
+    <h2>Paramétrage avant production</h2>
+
+    <div class="grid2">
+      <div class="control"><label>Typologie</label>
+        <select id="typology">
+          <option value="compact">Maison compacte</option>
+          <option value="family" selected>Maison familiale</option>
+          <option value="patio">Maison patio</option>
+          <option value="town">Maison de ville</option>
+          <option value="row">Maison mitoyenne</option>
+          <option value="collective">Petit collectif</option>
+        </select>
+      </div>
+      <div class="control"><label>Habitants</label><input id="people" type="number" min="1" max="20" value="4"></div>
+    </div>
+
+    <div class="grid2">
+      <div class="control"><label>Surface cible (m²)</label><input id="area" type="number" min="20" max="800" step="5" value="95"></div>
+      <div class="control"><label>Niveaux</label><input id="levels" type="number" min="1" max="6" value="2"></div>
+    </div>
+
+    <div class="grid2">
+      <div class="control"><label>Trame</label>
+        <select id="grid">
+          <option value="2.4">2,40 m</option>
+          <option value="3" selected>3,00 m</option>
+          <option value="3.6">3,60 m</option>
+          <option value="4">4,00 m</option>
+        </select>
+      </div>
+      <div class="control"><label>Structure</label>
+        <select id="structure">
+          <option value="wood" selected>Bois</option>
+          <option value="steel">Acier</option>
+          <option value="concrete">Béton / hybride</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="control"><label>Pack climatique</label>
+      <select id="climate">
+        <option value="continental" selected>Continental</option>
+        <option value="oceanic">Océanique</option>
+        <option value="med">Méditerranéen</option>
+        <option value="mountain">Montagne</option>
+      </select>
+    </div>
+
+    <div class="grid2">
+      <div class="control"><label>Toiture</label>
+        <select id="roof">
+          <option value="gable" selected>Deux pans</option>
+          <option value="mono">Mono-pente</option>
+          <option value="flat">Toit plat</option>
+          <option value="hip">Quatre pans</option>
+        </select>
+      </div>
+      <div class="control"><label>Couverture</label>
+        <select id="roofmat">
+          <option value="slate" selected>Ardoise</option>
+          <option value="tile">Tuile</option>
+          <option value="zinc">Zinc</option>
+          <option value="steel">Bac acier</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="control"><label>Façade</label>
+        <select id="facade">
+          <option value="render" selected>Enduit</option>
+          <option value="wood">Bois</option>
+          <option value="brick">Brique</option>
+          <option value="slate">Ardoise</option>
+          <option value="mixed">Mixte</option>
+        </select>
+      </div>
+      <div class="control"><label>Inspiration</label>
+        <select id="style">
+          <option value="regional">Régionale française</option>
+          <option value="india">Inde / Vastu</option>
+          <option value="japan">Japon</option>
+          <option value="med">Méditerranée</option>
+          <option value="contemporary" selected>Contemporain</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="control"><label>Tradition ↔ contemporain : <span id="tradVal">5</span>/10</label><input id="trad" type="range" min="0" max="10" value="5"></div>
+    <div class="control"><label>Modularité : <span id="modVal">9</span>/10</label><input id="mod" type="range" min="0" max="10" value="9"></div>
+    <div class="control"><label>Priorité coût : <span id="costVal">9</span>/10</label><input id="costprio" type="range" min="0" max="10" value="9"></div>
+    <div class="control"><label>Priorité maintenance : <span id="maintVal">10</span>/10</label><input id="maint" type="range" min="0" max="10" value="10"></div>
+    <div class="control"><label>Dimension symbolique / spirituelle : <span id="spiritVal">4</span>/10</label><input id="spirit" type="range" min="0" max="10" value="4"></div>
+
+    <div class="grid2">
+      <div class="control"><label>Mode de production</label>
+        <select id="production">
+          <option value="kit">Kit</option>
+          <option value="2d" selected>Panneaux 2D</option>
+          <option value="hybrid">Hybride 2D + noyau 3D</option>
+          <option value="3d">Modules 3D</option>
+        </select>
+      </div>
+      <div class="control"><label>Noyau technique</label>
+        <select id="core">
+          <option value="s">Core S</option>
+          <option value="m" selected>Core M</option>
+          <option value="l">Core L</option>
+          <option value="collective">Core collectif</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="actions grid2">
+      <button class="primary" id="generate">Recalculer</button>
+      <button id="save">Sauver localement</button>
+      <button id="exportJson">Exporter JSON</button>
+      <button id="exportCsv">Exporter nomenclature CSV</button>
+      <button id="print">Imprimer / PDF</button>
+      <button class="danger" id="reset">Réinitialiser</button>
+    </div>
+
+    <div class="notice" style="margin-top:12px">
+      <b>Important :</b> ce prototype est un configurateur conceptuel. Les règles de structure, incendie, thermique et conformité réglementaire doivent être remplacées par des règles validées par des professionnels avant usage réel en production.
+    </div>
+  </aside>
+
+  <section>
+    <div class="panel">
+      <div class="row" style="justify-content:space-between;align-items:flex-start">
+        <div>
+          <h2 id="modelTitle">Modèle</h2>
+          <div class="muted" id="modelCode"></div>
+        </div>
+        <span class="badge" id="statusBadge">—</span>
+      </div>
+
+      <div class="kpis" style="margin-top:14px">
+        <div class="kpi"><div class="v" id="kArea">—</div><div class="l">Surface configurée</div></div>
+        <div class="kpi"><div class="v" id="kCells">—</div><div class="l">Cellules de trame</div></div>
+        <div class="kpi"><div class="v" id="kCost">—</div><div class="l">Estimation prototype</div></div>
+        <div class="kpi"><div class="v" id="kAssembly">—</div><div class="l">Montage estimatif</div></div>
+        <div class="kpi"><div class="v" id="kParts">—</div><div class="l">Références principales</div></div>
+      </div>
+
+      <section class="block">
+        <div class="tabs">
+          <button class="tabbtn active" data-tab="overview">Vue modèle</button>
+          <button class="tabbtn" data-tab="rules">Validation</button>
+          <button class="tabbtn" data-tab="bom">Nomenclature</button>
+          <button class="tabbtn" data-tab="factory">Usine</button>
+          <button class="tabbtn" data-tab="maintenance">Maintenance</button>
+        </div>
+
+        <div id="overview" class="tab active">
+          <svg id="plan" viewBox="0 0 900 420" role="img" aria-label="Plan paramétrique schématique"></svg>
+          <div class="grid2" style="margin-top:12px">
+            <div class="notice"><b>Concept spatial</b><div id="spatialText" class="muted" style="margin-top:5px"></div></div>
+            <div class="notice"><b>Évolutivité</b><div id="evolutionText" class="muted" style="margin-top:5px"></div></div>
+          </div>
+        </div>
+
+        <div id="rules" class="tab">
+          <table><thead><tr><th>Règle</th><th>État</th><th>Détail</th></tr></thead><tbody id="rulesBody"></tbody></table>
+        </div>
+
+        <div id="bom" class="tab">
+          <table><thead><tr><th>Réf.</th><th>Élément</th><th>Qté</th><th>Unité</th><th>Note</th></tr></thead><tbody id="bomBody"></tbody></table>
+        </div>
+
+        <div id="factory" class="tab">
+          <div class="grid2">
+            <div class="notice"><b>Séquence de production</b><ol id="factorySteps"></ol></div>
+            <div class="notice"><b>Sorties machine / dossier</b><ul id="factoryOutputs"></ul></div>
+          </div>
+        </div>
+
+        <div id="maintenance" class="tab">
+          <table><thead><tr><th>Système</th><th>Accès prévu</th><th>Remplacement</th><th>Principe</th></tr></thead><tbody id="maintBody"></tbody></table>
+        </div>
+      </section>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Données enregistrées uniquement dans le navigateur local (localStorage). Aucun envoi réseau n’est effectué par cette page.
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const ids = ["typology","people","area","levels","grid","structure","climate","roof","roofmat","facade","style","trad","mod","costprio","maint","spirit","production","core"];
+const labels = {
+  compact:"Maison compacte",family:"Maison familiale",patio:"Maison patio",town:"Maison de ville",row:"Maison mitoyenne",collective:"Petit collectif"
+};
+const money = n => new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR",maximumFractionDigits:0}).format(n);
+
+function state(){
+  const s={};
+  ids.forEach(id=>s[id]=$(id).value);
+  ["people","area","levels","trad","mod","costprio","maint","spirit"].forEach(k=>s[k]=Number(s[k]));
+  s.grid=Number(s.grid);
+  return s;
+}
+
+function rulesFor(s){
+  const r=[];
+  const cellArea=s.grid*s.grid;
+  const cells=Math.ceil(s.area/cellArea);
+  const cellsPerLevel=Math.ceil(cells/s.levels);
+  const span = s.grid * Math.ceil(Math.sqrt(cellsPerLevel));
+
+  r.push({
+    name:"Surface par habitant",
+    ok:s.area/s.people>=18,
+    level:s.area/s.people<14?"bad":"warn",
+    detail:`${(s.area/s.people).toFixed(1)} m²/personne — seuil prototype conseillé ≥ 18 m²/personne.`
+  });
+  r.push({
+    name:"Nombre de niveaux",
+    ok:s.levels<=2 || s.structure!=="wood",
+    level:s.levels>3?"bad":"warn",
+    detail:s.levels<=2?"Dans l’enveloppe simple du prototype.":"Au-delà de 2 niveaux : calcul structure/feu spécifique à intégrer."
+  });
+  r.push({
+    name:"Portée géométrique indicative",
+    ok:span<=7.2,
+    level:span>9?"bad":"warn",
+    detail:`Largeur schématique ${span.toFixed(1)} m. Au-delà de 7,2 m : poutres/portiques dédiés à valider.`
+  });
+  r.push({
+    name:"Noyau technique",
+    ok:!(s.people>5 && s.core==="s"),
+    level:"warn",
+    detail:s.people>5 && s.core==="s"?"Core S trop limité pour ce nombre d’habitants.":"Dimension cohérente pour le prototype."
+  });
+  r.push({
+    name:"Climat / toiture",
+    ok:!(s.climate==="mountain" && s.roof==="flat"),
+    level:"warn",
+    detail:s.climate==="mountain" && s.roof==="flat"?"Toit plat en climat montagne : étude neige/étanchéité spécifique requise.":"Pas de conflit simple détecté."
+  });
+  r.push({
+    name:"Maintenance",
+    ok:s.maint>=7,
+    level:"warn",
+    detail:s.maint>=7?"Gaines accessibles et assemblages démontables imposés.":"Priorité maintenance faible : risque de coûts futurs plus élevés."
+  });
+  r.push({
+    name:"Production 3D / transport",
+    ok:!(s.production==="3d" && s.grid>3.6),
+    level:"warn",
+    detail:s.production==="3d" && s.grid>3.6?"Module potentiellement trop large pour transport standard : contrainte logistique à valider.":"Compatible avec une logistique prototype standard."
+  });
+  r.push({
+    name:"Domaine réglementaire",
+    ok:false,
+    level:"bad",
+    detail:"Non certifié : intégrer les règles et normes applicables au pays/région avant production réelle."
+  });
+  return r;
+}
+
+function buildBom(s){
+  const cellArea=s.grid*s.grid;
+  const cells=Math.ceil(s.area/cellArea);
+  const perimCells=Math.ceil(4*Math.sqrt(Math.ceil(cells/s.levels))*s.levels);
+  const roofFactor = s.roof==="flat"?1.02:(s.roof==="hip"?1.22:1.15);
+  const roofArea=Math.ceil((s.area/s.levels)*roofFactor);
+  const coreCount = s.typology==="collective" ? Math.max(1,Math.ceil(s.people/5)) : 1;
+  const facadePanels=Math.ceil(perimCells*1.1);
+  const beams=Math.ceil(cells*1.35);
+  const columns=Math.ceil(cells*0.75 + 4);
+  return [
+    ["STR-P", "Poteau structurel", columns, "u", s.structure],
+    ["STR-B", "Poutre / solive principale", beams, "u", `trame ${s.grid.toFixed(2)} m`],
+    ["FLR-P", "Panneau de plancher", cells, "u", `${cellArea.toFixed(2)} m²/cellule`],
+    ["FAC-P", "Panneau de façade", facadePanels, "u", s.facade],
+    ["INS-P", "Isolation enveloppe", Math.ceil(s.area*1.35), "m²", s.climate],
+    ["ROO-P", "Complexe toiture", roofArea, "m²", `${s.roof} / ${s.roofmat}`],
+    ["COR-"+s.core.toUpperCase(), "Noyau technique", coreCount, "u", s.core],
+    ["WIN-S", "Fenêtre standard", Math.max(4,Math.ceil(s.area/14)), "u", "dimensions standardisées"],
+    ["DOO-I", "Bloc-porte intérieur", Math.max(3,Math.ceil(s.people*1.4)), "u", "standard"],
+    ["ELE-T", "Tableau + distribution électrique", 1, "lot", "gaine accessible"],
+    ["VEN-M", "Ventilation", 1, "lot", s.climate],
+    ["PLU-M", "Distribution plomberie", 1, "lot", "concentrée autour du core"],
+  ];
+}
+
+function estimate(s,bom){
+  let base = {kit:900,"2d":1050,hybrid:1180,"3d":1320}[s.production];
+  let struct = {wood:1.00,steel:1.06,concrete:1.10}[s.structure];
+  let roof = {slate:1.08,tile:1.02,zinc:1.07,steel:0.98}[s.roofmat];
+  let complexity = 1 + (s.mod-5)*0.012 + (s.spirit)*0.006 + (s.trad)*0.004;
+  let economy = 1 - Math.max(0,s.costprio-5)*0.012;
+  let cost = s.area*base*struct*roof*complexity*economy;
+  if(s.typology==="patio") cost*=1.06;
+  if(s.typology==="collective") cost*=0.93;
+  const days = Math.ceil(s.area / ({kit:10,"2d":18,hybrid:22,"3d":28}[s.production]) + s.levels*1.5);
+  return {cost,days};
+}
+
+function modelCode(s){
+  const parts=[
+    "H01",
+    labels[s.typology].split(" ")[1]?.substring(0,3).toUpperCase()||"MOD",
+    "G"+String(s.grid).replace(".",""),
+    "L"+s.levels,
+    s.structure.substring(0,2).toUpperCase(),
+    s.core.toUpperCase(),
+    s.production.toUpperCase()
+  ];
+  return parts.join("-");
+}
+
+function drawPlan(s){
+  const svg=$("plan"); svg.innerHTML="";
+  const cellArea=s.grid*s.grid;
+  const cells=Math.ceil(s.area/cellArea);
+  const perLevel=Math.ceil(cells/s.levels);
+  let cols=Math.ceil(Math.sqrt(perLevel*1.45));
+  let rows=Math.ceil(perLevel/cols);
+  if(s.typology==="town"||s.typology==="row"){ cols=Math.max(2,Math.ceil(Math.sqrt(perLevel))); rows=Math.ceil(perLevel/cols);}
+  const W=900,H=420,pad=35, gap=8;
+  const cw=Math.min((W-pad*2-gap*(cols-1))/cols,(H-pad*2-gap*(rows-1))/rows);
+  const ch=cw;
+  const startX=(W-(cols*cw+(cols-1)*gap))/2;
+  const startY=(H-(rows*ch+(rows-1)*gap))/2;
+  let n=0;
+  const NS="http://www.w3.org/2000/svg";
+  const bg=document.createElementNS(NS,"rect"); bg.setAttribute("x",0);bg.setAttribute("y",0);bg.setAttribute("width",W);bg.setAttribute("height",H);bg.setAttribute("fill","#11151c");svg.appendChild(bg);
+
+  for(let r=0;r<rows;r++){
+    for(let c=0;c<cols;c++){
+      if(n>=perLevel) break;
+      // patio: leave central cell empty if enough cells
+      const isCenter = s.typology==="patio" && perLevel>=8 && r===Math.floor(rows/2) && c===Math.floor(cols/2);
+      if(isCenter){
+        const rect=document.createElementNS(NS,"rect");
+        rect.setAttribute("x",startX+c*(cw+gap));rect.setAttribute("y",startY+r*(ch+gap));
+        rect.setAttribute("width",cw);rect.setAttribute("height",ch);rect.setAttribute("rx",10);
+        rect.setAttribute("fill","#17261f");rect.setAttribute("stroke","#5fd38d");rect.setAttribute("stroke-dasharray","7 5");
+        svg.appendChild(rect);
+        const t=document.createElementNS(NS,"text");t.setAttribute("x",startX+c*(cw+gap)+cw/2);t.setAttribute("y",startY+r*(ch+gap)+ch/2);
+        t.setAttribute("text-anchor","middle");t.setAttribute("fill","#8ed9aa");t.setAttribute("font-size","13");t.textContent="PATIO";svg.appendChild(t);
+        continue;
+      }
+      n++;
+      const x=startX+c*(cw+gap),y=startY+r*(ch+gap);
+      const rect=document.createElementNS(NS,"rect");
+      rect.setAttribute("x",x);rect.setAttribute("y",y);rect.setAttribute("width",cw);rect.setAttribute("height",ch);rect.setAttribute("rx",10);
+      rect.setAttribute("fill", n===1?"#243a5a":(n===2?"#3a314f":"#1f2430"));
+      rect.setAttribute("stroke", n===1?"#8bb7ff":(n===2?"#c49be8":"#465267"));
+      svg.appendChild(rect);
+      const t=document.createElementNS(NS,"text");t.setAttribute("x",x+cw/2);t.setAttribute("y",y+ch/2-4);t.setAttribute("text-anchor","middle");t.setAttribute("fill","#eef2f7");t.setAttribute("font-size","14");
+      t.textContent=n===1?"CORE":(n===2?"PIÈCE HUMIDE":"CELLULE "+n);svg.appendChild(t);
+      const t2=document.createElementNS(NS,"text");t2.setAttribute("x",x+cw/2);t2.setAttribute("y",y+ch/2+16);t2.setAttribute("text-anchor","middle");t2.setAttribute("fill","#9da7b4");t2.setAttribute("font-size","11");
+      t2.textContent=`${s.grid.toFixed(2)} × ${s.grid.toFixed(2)} m`;svg.appendChild(t2);
+    }
+  }
+  const cap=document.createElementNS(NS,"text");cap.setAttribute("x",18);cap.setAttribute("y",26);cap.setAttribute("fill","#9da7b4");cap.setAttribute("font-size","12");
+  cap.textContent=`Schéma niveau-type — ${perLevel} cellules max/niveau — non contractuel`;svg.appendChild(cap);
+}
+
+function fillTables(s,rules,bom){
+  const rb=$("rulesBody");rb.innerHTML="";
+  rules.forEach(r=>{
+    const tr=document.createElement("tr");
+    const cls=r.ok?"ok":r.level;
+    tr.innerHTML=`<td>${r.name}</td><td class="${cls}">${r.ok?"OK":(r.level==="bad"?"À BLOQUER":"À VÉRIFIER")}</td><td>${r.detail}</td>`;
+    rb.appendChild(tr);
+  });
+  const bb=$("bomBody");bb.innerHTML="";
+  bom.forEach(x=>{
+    const tr=document.createElement("tr");tr.innerHTML=`<td><code>${x[0]}</code></td><td>${x[1]}</td><td>${x[2]}</td><td>${x[3]}</td><td>${x[4]}</td>`;bb.appendChild(tr);
+  });
+
+  const maint=[
+    ["Électricité","Tableau + plinthes/gaines accessibles","Sans ouverture de mur","Connectique standardisée"],
+    ["Plomberie","Gaine technique autour du core","Par tronçons","Raccords démontables"],
+    ["Ventilation","Trappe dédiée","Module complet","Pas de réseau noyé inaccessible"],
+    ["Façade","Fixations visibles/cachées démontables","Panneau par panneau","Peau extérieure indépendante"],
+    ["Toiture","Chemins d’accès + zones remplaçables","Par éléments","Couverture dissociée du support"],
+    ["Menuiseries","Dormants standardisés","Unité complète","Dimensions de catalogue"],
+  ];
+  $("maintBody").innerHTML=maint.map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td><td>${x[2]}</td><td>${x[3]}</td></tr>`).join("");
+
+  const steps=[
+    "Geler la configuration et son numéro de version.",
+    "Calculer nomenclature et composants compatibles.",
+    "Découper / préparer structure et panneaux.",
+    "Assembler le noyau technique et effectuer tests d’étanchéité.",
+    "Préassembler façades, menuiseries et réseaux accessibles.",
+    "Contrôle qualité par sous-ensemble.",
+    "Conditionner par ordre de montage chantier.",
+    "Émettre dossier chantier + passeport maintenance."
+  ];
+  $("factorySteps").innerHTML=steps.map(x=>`<li>${x}</li>`).join("");
+  $("factoryOutputs").innerHTML=[
+    "BOM / nomenclature CSV",
+    "Configuration JSON versionnée",
+    "Plans et coupes générés",
+    "DXF / IFC à intégrer dans une version industrielle",
+    "Ordre d’assemblage",
+    "Fiches de contrôle qualité",
+    "Passeport composants et maintenance"
+  ].map(x=>`<li>${x}</li>`).join("");
+}
+
+function recalc(){
+  const s=state();
+  ["trad","mod","costprio","maint","spirit"].forEach(id=>$(id+"Val") && ($(id+"Val").textContent=s[id]));
+  const rules=rulesFor(s);
+  const bom=buildBom(s);
+  const est=estimate(s,bom);
+  const invalid = rules.filter(r=>!r.ok && r.level==="bad").length;
+  const warnings = rules.filter(r=>!r.ok && r.level!=="bad").length;
+  const status = invalid ? "HORS DOMAINE" : (warnings ? "À VÉRIFIER" : "VALIDE PROTOTYPE");
+  $("statusBadge").textContent=status;
+  $("statusBadge").className="badge "+(invalid?"bad":warnings?"warn":"ok");
+
+  const cellArea=s.grid*s.grid;
+  const cells=Math.ceil(s.area/cellArea);
+  $("modelTitle").textContent=labels[s.typology];
+  $("modelCode").textContent=`Plateforme H01 • ${modelCode(s)} • version locale`;
+  $("kArea").textContent=`${s.area} m²`;
+  $("kCells").textContent=cells;
+  $("kCost").textContent=money(est.cost);
+  $("kAssembly").textContent=`~${est.days} j`;
+  $("kParts").textContent=new Set(bom.map(x=>x[0])).size;
+
+  const styleText = {
+    regional:"proportions régionales, matériaux locaux et détails sobres",
+    india:"cour/axe possibles, inspiration Vastu clairement séparée des règles techniques",
+    japan:"seuils, filtres, modularité, rapport intérieur/extérieur",
+    med:"ombrage, cour, profondeur de façade et ventilation",
+    contemporary:"volumes simples, détails rationalisés et enveloppe lisible"
+  }[s.style];
+
+  $("spatialText").textContent =
+    `${Math.ceil(cells/s.levels)} cellules environ par niveau sur trame ${s.grid.toFixed(2)} m. `+
+    `Noyau ${s.core.toUpperCase()} centralisé ; expression ${styleText}.`;
+
+  const evol=[];
+  if(s.mod>=7) evol.push("extension latérale");
+  if(s.levels<=2) evol.push("surélévation à étudier");
+  if(s.area>=70) evol.push("division future en deux unités");
+  if(s.spirit>=5) evol.push("pièce neutre pouvant servir de méditation, bureau ou chambre");
+  $("evolutionText").textContent = evol.length ? evol.join(" • ") : "Évolutivité limitée par les paramètres actuels.";
+
+  fillTables(s,rules,bom);
+  drawPlan(s);
+  window.__APP_STATE={s,rules,bom,est,code:modelCode(s)};
+}
+
+function download(filename, content, type="text/plain"){
+  const blob=new Blob([content],{type});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+
+ids.forEach(id=>$(id).addEventListener("input",recalc));
+$("generate").addEventListener("click",recalc);
+$("save").addEventListener("click",()=>{localStorage.setItem("habitat-param-v01",JSON.stringify(state()));$("save").textContent="Sauvé ✓";setTimeout(()=>$("save").textContent="Sauver localement",1200);});
+$("reset").addEventListener("click",()=>{localStorage.removeItem("habitat-param-v01");location.reload();});
+$("print").addEventListener("click",()=>window.print());
+
+$("exportJson").addEventListener("click",()=>{
+  recalc();
+  const x=window.__APP_STATE;
+  download(`${x.code}.json`,JSON.stringify({
+    version:"0.1",platform:"H01",model_code:x.code,configuration:x.s,
+    validation:x.rules,bom:x.bom,estimate:x.est,
+    warning:"Prototype conceptuel non certifié pour production réelle."
+  },null,2),"application/json");
+});
+$("exportCsv").addEventListener("click",()=>{
+  recalc();const x=window.__APP_STATE;
+  const rows=[["reference","element","quantite","unite","note"],...x.bom];
+  const csv=rows.map(r=>r.map(v=>`"${String(v).replaceAll('"','""')}"`).join(";")).join("\n");
+  download(`${x.code}-nomenclature.csv`,"\ufeff"+csv,"text/csv;charset=utf-8");
+});
+
+document.querySelectorAll(".tabbtn").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll(".tabbtn").forEach(x=>x.classList.remove("active"));
+  document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active");$(b.dataset.tab).classList.add("active");
+}));
+
+try{
+  const saved=JSON.parse(localStorage.getItem("habitat-param-v01")||"null");
+  if(saved) ids.forEach(id=>{if(saved[id]!==undefined) $(id).value=saved[id];});
+}catch(e){}
+recalc();
+</script>
+</body>
+</html>

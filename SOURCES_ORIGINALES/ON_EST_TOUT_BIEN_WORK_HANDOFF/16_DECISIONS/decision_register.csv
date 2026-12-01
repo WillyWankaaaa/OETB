@@ -1,0 +1,16 @@
+id,date,domain,decision,status,source_area
+D-001,2026-09-26,Priorité,Sécurité et physique avant esthétique/culture/symbolique,DECIDEE,MASTER
+D-002,2026-09-26,Logiciel,"Coeur déterministe, offline, sans dépendance IA payante",DECIDEE,MASTER
+D-003,2026-09-26,UX,Pas de faux score global de sécurité,DECIDEE,UX
+D-004,2026-09-26,Trame,"0,10 / 0,30 / 0,60 + B10/B12/B14",PROVISOIRE,TRAME
+D-005,2026-09-26,Structure,Poteaux-poutres + enveloppe 2D + noyau concentré,PROVISOIRE,ANATOMIE
+D-006,2026-09-26,Matériaux,Ne pas figer bois/acier/hybride avant comparatif,DECIDEE,ANATOMIE
+D-007,2026-09-26,Production,Tester 2D majoritaire + 3D localisé,PROVISOIRE,PRODUCTION
+D-008,2026-09-26,Culture,"Bibliothèque de fonctions/mécanismes, pas catalogue de styles",DECIDEE,ONTOLOGIE
+D-009,2026-09-26,Culture,"Extérieur ancré au territoire, intérieur pouvant hybrider cultures/époques après validation moderne",DECIDEE,CULTURE
+D-010,2026-09-26,Économie,Calculer prix plancher soutenable avant marge/surplus,DECIDEE,ECONOMIE
+D-011,2026-09-26,Économie,Surplus potentiellement affectable à réinvestissement/solidarité/enseignement/etc.,PROVISOIRE,ECONOMIE
+D-012,2026-09-26,Règles,"Packs réglementaires/versionnés, pas règles réécrites silencieusement",DECIDEE,REGLES
+D-013,2026-09-26,Validation,Compatible moteur ≠ certifié/conforme,DECIDEE,MASTER
+D-014,2026-09-26,Ecologie,"Mesurer impacts réels, ne pas supposer naturel=meilleur",DECIDEE,MASTER
+D-015,2026-09-26,Environnement,Ancien eco_index des prototypes = démonstration uniquement,DECIDEE,PROTOTYPES

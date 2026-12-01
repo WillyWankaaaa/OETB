@@ -1,0 +1,13 @@
+{
+  "schema": "oetb-pack-couts-v0.5",
+  "nom": "EXEMPLE_DEMO",
+  "note": "Pack d'exemple v0.5.3 : valeurs FICTIVES de démonstration (J-003). Aucun prix de marché.",
+  "prix_unitaires": [
+    {
+      "composant_id": "COMP-CLOISON-DEMO",
+      "valeur": 22,
+      "unite": "EUR/m2",
+      "note": "Hypothèse DEMO d'exemple : remplace le prix canonique du même composant."
+    }
+  ]
+}

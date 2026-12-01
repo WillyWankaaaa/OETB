@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Habitat Component Passport",
+  "type": "object",
+  "required": [
+    "component_id",
+    "family_id",
+    "version",
+    "maturity",
+    "interfaces"
+  ],
+  "properties": {
+    "component_id": {
+      "type": "string"
+    },
+    "family_id": {
+      "type": "string"
+    },
+    "version": {
+      "type": "string"
+    },
+    "maturity": {
+      "enum": [
+        "EXPERIMENTAL",
+        "PROTOTYPE",
+        "PLATFORM_VALIDATED",
+        "SERIES",
+        "RETIRED"
+      ]
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "geometry": {
+      "type": "object"
+    },
+    "interfaces": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "mass_kg": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "performance": {
+      "type": "object"
+    },
+    "cost": {
+      "type": "object"
+    },
+    "environmental": {
+      "type": "object"
+    },
+    "manufacturing": {
+      "type": "object"
+    },
+    "maintenance": {
+      "type": "object"
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    }
+  }
+}

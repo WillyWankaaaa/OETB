@@ -1,0 +1,18 @@
+{
+  "schema": "habitat-clair-cost-pack-v0.4",
+  "name": "Exemple de mise à jour sourcée — démonstration",
+  "database": {
+    "infill": {
+      "earthstraw": {
+        "material_eur_m2": 16,
+        "labor_h_m2": 0.78
+      }
+    },
+    "production": {
+      "2d": {
+        "factory_eur_m2": 132,
+        "labor_factor": 0.84
+      }
+    }
+  }
+}

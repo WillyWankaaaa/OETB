@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Habitat Rule Pack",
+  "type": "object",
+  "required": [
+    "pack_id",
+    "version",
+    "jurisdiction",
+    "rules"
+  ],
+  "properties": {
+    "pack_id": {
+      "type": "string"
+    },
+    "version": {
+      "type": "string"
+    },
+    "jurisdiction": {
+      "type": "string"
+    },
+    "effective_date": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "severity",
+          "status",
+          "logic",
+          "message"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "HARD_SAFETY",
+              "HARD_REGULATORY",
+              "PLATFORM_DOMAIN",
+              "ROBUSTNESS",
+              "OPTIMIZATION",
+              "PREFERENCE",
+              "SYMBOLIC"
+            ]
+          },
+          "status": {
+            "enum": [
+              "DRAFT",
+              "REVIEWED",
+              "VALIDATED",
+              "RETIRED"
+            ]
+          },
+          "scope": {
+            "type": "object"
+          },
+          "logic": {
+            "type": "object"
+          },
+          "message": {
+            "type": "string"
+          },
+          "remedies": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "source_refs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}

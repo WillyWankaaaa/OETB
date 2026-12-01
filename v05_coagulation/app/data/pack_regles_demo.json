@@ -1,0 +1,104 @@
+{
+  "pack_id": "OETB_DEMO_COEUR_05",
+  "version": "0.5.0-demo",
+  "jurisdiction": "AUCUNE — pack de démonstration, sans valeur réglementaire",
+  "statut_nature": "SIMULATION_DEMO",
+  "avertissement": "Pack de démonstration évalué en mode EXPLORATION. Aucun pack réglementaire réel n'existe dans le corpus (EX-10). Un résultat SATISFAIT ici est un résultat interne de simulation, pas une conformité (D-013).",
+  "couverture": {
+    "couvre": ["programme FAMILLE 95 (préférences)", "cohérence trame/géométrie", "démonstration des inconnus"],
+    "ne_couvre_pas": ["incendie", "thermique/RE2020", "acoustique", "structure", "fondations", "accessibilité", "assainissement", "électricité", "toute exigence réglementaire réelle"]
+  },
+  "regles": [
+    {
+      "id": "PROG-SURF-UTILE",
+      "severity": "PREFERENCE",
+      "status": "DRAFT",
+      "entree": "geometrie.surfaces.utile_calculee_m2",
+      "logique": { "type": "entre_bornes", "min": 90, "max": 100 },
+      "message": "Surface utile calculée dans la fourchette du programme FAMILLE 95 (90–100 m²).",
+      "remedies": ["Ajuster la surface demandée", "Changer de travée ou de nombre de niveaux"],
+      "source_refs": ["MASTER_SPEC_ON_EST_TOUT_BIEN_v0.3.md §13"]
+    },
+    {
+      "id": "PROG-NIVEAUX",
+      "severity": "PREFERENCE",
+      "status": "DRAFT",
+      "entree": "geometrie.niveaux",
+      "logique": { "type": "max", "max": 2 },
+      "message": "Nombre de niveaux compatible avec le programme FAMILLE 95 (au plus deux).",
+      "remedies": ["Revenir à un ou deux niveaux"],
+      "source_refs": ["MASTER_SPEC_ON_EST_TOUT_BIEN_v0.3.md §13"]
+    },
+    {
+      "id": "PROG-CHAMBRES",
+      "severity": "PREFERENCE",
+      "status": "DRAFT",
+      "entree": "espaces.nb_chambres",
+      "logique": { "type": "min_ref", "ref": "programme.chambres_souhaitees" },
+      "message": "Nombre de chambres issues de l'affectation des cellules.",
+      "remedies": ["Augmenter la surface demandée", "Réduire la surface du séjour", "Passer à deux niveaux"],
+      "source_refs": ["MASTER_SPEC_ON_EST_TOUT_BIEN_v0.3.md §13"]
+    },
+    {
+      "id": "TRAME-TRAVEE",
+      "severity": "PLATFORM_DOMAIN",
+      "status": "DRAFT",
+      "entree": "geometrie.travee_m",
+      "logique": { "type": "inclut", "valeurs": [3.0, 3.6, 4.2] },
+      "message": "Travée conforme à la trame provisoire D-004 (B10/B12/B14).",
+      "remedies": ["Choisir une travée de la trame : 3,00 / 3,60 / 4,20 m"],
+      "source_refs": ["02_TRAME/TRAME_v0.2.1.md", "D-004"]
+    },
+    {
+      "id": "PROG-CHAMBRE-SURFACE",
+      "severity": "PREFERENCE",
+      "status": "DRAFT",
+      "entree": "espaces.aire_cellule_min_m2",
+      "logique": { "type": "min", "min": 9 },
+      "message": "Chaque chambre dispose d'au moins une cellule de 9 m² ou plus (heuristique de démonstration).",
+      "remedies": ["Augmenter travée ou profondeur", "Allouer deux cellules par chambre"],
+      "source_refs": ["A-11 : heuristique déclarée, non une exigence mesurée"]
+    },
+    {
+      "id": "SEC-INCENDIE-EVAC",
+      "severity": "HARD_SAFETY",
+      "status": "DRAFT",
+      "entree": "contexte.avis_incendie",
+      "logique": { "type": "donnees_presentes", "champs": ["avis_incendie"] },
+      "message": "Aucune donnée incendie/évacuation disponible : le volet sécurité ne peut être évalué que comme INCONNU. Toute allégeance constructive est interdite en l'état.",
+      "remedies": ["Fournir un avis d'expert incendie (EX-09)", "Rester en mode EXPLORATION"],
+      "source_refs": ["MASTER_SPEC_ON_EST_TOUT_BIEN_v0.3.md §9-10", "EX-02", "A-05"]
+    },
+    {
+      "id": "REG-HABITATION-FR",
+      "severity": "HARD_REGULATORY",
+      "status": "DRAFT",
+      "entree": "contexte.pack_reglementaire_applique",
+      "logique": { "type": "donnees_presentes", "champs": ["pack_reglementaire_applique"] },
+      "message": "Aucun pack réglementaire publié, versionné et disponible dans le corpus (EX-10). L'applicabilité attend territoire, typologie et date (MASTER §10).",
+      "remedies": ["Formaliser un pack réglementaire (EX-10) avant tout usage engageant", "Rester en mode EXPLORATION"],
+      "source_refs": ["MASTER_SPEC_ON_EST_TOUT_BIEN_v0.3.md §10", "D-012", "D-013"]
+    },
+    {
+      "id": "MAINT-ACCES-TECH",
+      "severity": "ROBUSTNESS",
+      "status": "DRAFT",
+      "entree": "contexte.interventions_mesurees",
+      "logique": { "type": "donnees_presentes", "champs": ["interventions_mesurees"] },
+      "message": "Aucune intervention de maintenance mesurée (trajet d'accès, dépose, temps actif). Une intention de maintenabilité ne prouve pas la maintenance (A-11).",
+      "remedies": ["Tester un assemblage représentatif (EX-19)", "Documenter les trajets d'accès/dépose"],
+      "source_refs": ["MASTER_SPEC_ON_EST_TOUT_BIEN_v0.3.md §15", "A-11", "EX-19"]
+    },
+    {
+      "id": "ECO-COUT-COMPLET",
+      "severity": "OPTIMIZATION",
+      "status": "DRAFT",
+      "entree": "contexte.cout_complet",
+      "logique": { "type": "donnees_presentes", "champs": ["cout_complet"] },
+      "message": "Le coût complet n'est pas calculable : méthode d'allocation non validée (EX-20, R-09/10).",
+      "remedies": ["Revue financière des allocations (N-005)", "Confronter au marché (R-09)"],
+      "source_refs": ["MASTER_SPEC_ON_EST_TOUT_BIEN_v0.3.md §16", "EX-20", "EX-21"]
+    }
+  ],
+  "sources": ["07_REGLES/RULE_ENGINE_SPEC.md", "07_REGLES/rule_pack_schema.json", "MASTER_SPEC_ON_EST_TOUT_BIEN_v0.3.md §4, §10"]
+}

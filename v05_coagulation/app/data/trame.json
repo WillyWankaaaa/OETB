@@ -1,0 +1,26 @@
+{
+  "version": "0.2.1",
+  "decision": "D-004",
+  "statut_decision": "PROVISOIRE",
+  "libelle": "Trame dimensionnelle — coordination M/P/F et travées B10/B12/B14",
+  "pas": { "M": 0.1, "P": 0.3, "F": 0.6 },
+  "travees_m": { "B10": 3.0, "B12": 3.6, "B14": 4.2 },
+  "travee_dominante": "B12",
+  "roles_spatiaux": { "B10": "compression", "B12": "quotidien", "B14": "respiration" },
+  "limites": {
+    "profondeur_min_m": 2.4,
+    "profondeur_max_m": 6.0,
+    "niveaux_min": 1,
+    "niveaux_max": 2,
+    "surface_demandee_min_m2": 30,
+    "surface_demandee_max_m2": 400
+  },
+  "hypothese_production": "Panneaux 2D majoritaires + 3D localisé (D-007 PROVISOIRE)",
+  "a_valider": [
+    "Pertinence de 3,00 / 3,60 / 4,20 selon structure, marché, transport, matériaux et usages",
+    "Compatibilité avec dimensions réelles d'éléments disponibles",
+    "Économie des portées",
+    "Impact des tolérances"
+  ],
+  "sources": ["02_TRAME/TRAME_v0.2.1.md", "MASTER_SPEC_ON_EST_TOUT_BIEN_v0.3.md §6", "16_DECISIONS/decision_register.csv (D-004)"]
+}
