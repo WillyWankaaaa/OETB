@@ -52,6 +52,12 @@
         libelle_fr: 'Travées mixtes B10+B12',
         description: 'Grille 2×2, deux niveaux, travées 3,00 m et 3,60 m sur la longueur — deux portées différentes dans une même trame (V05-014).',
         entrees: { travees_mixtes: [3.0, 3.6], grille: { cols: 2, rows: 2 } }
+      },
+      {
+        id: 'PLAN-EXTENSION',
+        libelle_fr: 'Avec extension',
+        description: 'Compacte 2×2 + annexe basse de 12 m² (profondeur 3,0 m) — priorité « extension » de FAMILLE 95, explorée honnêtement (DEMO, étude dédiée requise).',
+        entrees: { extension_surface_m2: 12, extension_profondeur_m: 3.0 }
       }
     ];
   }
@@ -75,7 +81,9 @@
         profondeur_m: trame && trame.profondeur_m,
         grille: (def.entrees && def.entrees.grille) || null,
         travees_mixtes: (def.entrees && def.entrees.travees_mixtes) || null,
-        profondeurs_mixtes: (def.entrees && def.entrees.profondeurs_mixtes) || null
+        profondeurs_mixtes: (def.entrees && def.entrees.profondeurs_mixtes) || null,
+        extension_surface_m2: (def.entrees && def.entrees.extension_surface_m2) || null,
+        extension_profondeur_m: (def.entrees && def.entrees.extension_profondeur_m) || null
       };
 
       try {

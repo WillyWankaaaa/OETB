@@ -21,6 +21,13 @@ Règles additionnelles pour toute IA reprenant le travail :
 - La CI GitHub Actions (`.github/workflows/tests.yml`) exécute les 57 tests à chaque push/pull request.
 - Pour toute reprise de fonction : consulter la matrice de coagulation (même doc, §3–4) avant d'écrire du code ; réintégrer par le modèle de données commun, avec statuts et tests.
 
+## Mise à jour v0.5.8 — vague G : volume d'extension (annexe basse)
+
+- **Extension (annexe basse optionnelle, V05-015, PROVISOIRE)** : `Geometrie.deriver(entrees, trame, { extension_surface_m2: <n>, extension_profondeur_m: <p> })` — annexe d'UN niveau rattachée à la façade est (opposée à l'entrée), profondeur cadrée [2,4 ; 6,0] m et multiple du pas P, longueur = surface / profondeur. Surfaces, métrés, ouvertures et coûts dérivés honnêtement : murs exposés (2×L + P) × hauteur (mur partagé non compté), fenêtres d'annexe au pas (2 par long pan), espace « Extension (annexe basse) » sans cellules → +1 porte de liaison, **toiture = dernier niveau + annexe** (elle ne couvre qu'un niveau), version suffixée `-EXT<surface>`.
+- **Garde-fou corpus (MASTER §13/§15, D-013)** : l'extension est une priorité de programme FAMILLE 95 « restent à préciser » — **le preset de référence ne l'active PAS** ; `geometrie.extension` porte `nature: 'ANNEXE_BASSE_SIMULATION'`, `statut: 'DEMO'` et une note « étude dédiée requise ; aucun futur droit à construire n'est garanti ». Simulation ≠ validation, jamais constructible.
+- Exercé de bout en bout par une **septième famille de plans** `PLAN-EXTENSION` (compacte 2×2 + annexe 12 m², profondeur 3,0 m) : utile 112,82 m², PROG-SURF-UTILE honnêtement NON_SATISFAIT, coût direct DEMO 40 739,60 €, verdict EXPLORATION.
+- Options transmises par `Modele.construire` depuis les entrées (comme grille/travées mixtes — les options de `deriver` sont lues dans le 3e argument). Tests : **108 cas** (9 nouveaux dans `tests/cas/extension.test.js`), tous réussis ; preset inchangé (utile 100,82 m², 36 333,60 €).
+
 ## Mise à jour v0.5.7 — vague F : géométrie v2 suite (travées mixtes par façade)
 
 - **Travées mixtes (V05-014, PROVISOIRE)** : `Geometrie.deriver(entrees, trame, { travees_mixtes: [b1, …], profondeurs_mixtes: [p1, …] })` — une largeur de travée par colonne (façades sud/nord) et une profondeur par ligne (façades ouest/est), chaque valeur tirée de la trame D-004 (B10/B12/B14 ; profondeurs dans les limites, multiples du pas P — rejet explicite sinon). Longueur, largeur, emprise, aire de niveau, cloisons et ouvertures positionnées dérivées des sommes et du pas réel de chaque module ; version `G-TM<b1+…>-<p1+…>-…` quand mixte, format inchangé sinon (non-régression testée).

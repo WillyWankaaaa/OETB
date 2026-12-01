@@ -234,8 +234,55 @@
     var hauteurTotale = arrondi3(hauteurNiveau * niveaux + (niveaux - 1) * ep.plancher + ep.toiture);
     var mursExt = arrondi3(perimetreExt * hauteurNiveau * niveaux);
 
+    /* Volume d'extension (vague G, V05-015) : annexe basse optionnelle,
+       UN niveau, rattachée à la façade est (opposée à l'entrée, DEMO).
+       FAMILLE 95 liste l'extension comme priorité de programme non chiffrée
+       (« restent à préciser », MASTER §13) : le preset ne l'active PAS.
+       Garde-fou (MASTER §15) : une extension demande une étude dédiée, aucun
+       futur droit à construire n'est garanti — la nature reste SIMULATION_DEMO. */
+    var extSurfaceDemandee = 0;
+    if (opt.extension_surface_m2 !== undefined && opt.extension_surface_m2 !== null) {
+      var es = Number(opt.extension_surface_m2);
+      if (!isFinite(es) || es < 0) {
+        throw new Error('Extension invalide : attendu une surface positive ou absente, reçu ' + opt.extension_surface_m2 + '.');
+      }
+      extSurfaceDemandee = es;
+    }
+    var extension = null;
+    if (extSurfaceDemandee > 0) {
+      var extP = Number(opt.extension_profondeur_m) || 3.0;
+      var extMin = (opt.limites && opt.limites.profondeur_min_m) || 2.4;
+      var extMax = (opt.limites && opt.limites.profondeur_max_m) || 6.0;
+      extP = Math.min(Math.max(extP, extMin), extMax);
+      if (!estMultiple(extP, 0.3)) { extP = Math.round(extP / 0.3) * 0.3; }
+      extP = arrondi3(extP);
+      var extL = arrondi3(extSurfaceDemandee / extP);
+      var extEmprise = arrondi3(extL * extP);
+      /* Un seul niveau, aucune cloison intérieure : utile de l'annexe = brute.
+         Mur partagé avec le volume principal non compté (3 côtés exposés).
+         Une fenêtre par module de 1,20 m (largeur de fenêtre) sur chaque long pan. */
+      var extFenetresNb = 2 * Math.floor(extL / dimFab.fenetre_l_m);
+      var extMursLineaire = arrondi3(2 * extL + extP);
+      emprise = arrondi3(emprise + extEmprise);
+      surfaceBrute = arrondi3(surfaceBrute + extEmprise);
+      surfaceUtile = arrondi3(surfaceBrute - cloisonsEmprise);
+      mursExt = arrondi3(mursExt + extMursLineaire * hauteurNiveau);
+      extension = {
+        statut: 'DEMO',
+        nature: 'ANNEXE_BASSE_SIMULATION',
+        surface_demandee_m2: extSurfaceDemandee,
+        longueur_m: extL,
+        profondeur_m: extP,
+        emprise_m2: extEmprise,
+        utile_m2: extEmprise,
+        nb_fenetres: extFenetresNb,
+        murs_lineaire_expose_m: extMursLineaire,
+        note: 'Annexe basse DEMO (un niveau, sans cloison intérieure) rattachée à la façade est. Une extension demande une étude dédiée ; aucun futur droit à construire n\'est garanti (MASTER §15, D-013). Métrés et positions A_VÉRIFIER.'
+      };
+    }
+
     var modulesFacadeParNiveau = 2 * (cols + rows);
-    var nbFenetres = modulesFacadeParNiveau * niveaux;
+    var nbFenetres = modulesFacadeParNiveau * niveaux + (extension ? extension.nb_fenetres : 0);
     var surfaceFenetres = arrondi3(nbFenetres * dimFab.fenetre_l_m * dimFab.fenetre_h_m);
     var surfacePorte = arrondi3(dimFab.porte_l_m * dimFab.porte_h_m);
     var ouvertures = arrondi3(surfaceFenetres + surfacePorte);
@@ -279,6 +326,21 @@
       largeur_m: dimFab.porte_l_m,
       hauteur_m: dimFab.porte_h_m
     });
+    if (extension) {
+      /* Annexe : une fenêtre par module de 1,20 m sur chaque long pan (DEMO),
+         positions mesurées depuis l'angle de l'annexe, niveau 0 uniquement. */
+      for (var k = 0; k < extension.nb_fenetres / 2; k++) {
+        var posAnnexe = arrondi3((k + 0.5) * dimFab.fenetre_l_m);
+        ouverturesPositionnees.push({
+          type: 'fenetre', cote: 'sud-annexe', niveau: 0,
+          position_m: posAnnexe, largeur_m: dimFab.fenetre_l_m, hauteur_m: dimFab.fenetre_h_m, appui_m: appuiFenetres
+        });
+        ouverturesPositionnees.push({
+          type: 'fenetre', cote: 'nord-annexe', niveau: 0,
+          position_m: posAnnexe, largeur_m: dimFab.fenetre_l_m, hauteur_m: dimFab.fenetre_h_m, appui_m: appuiFenetres
+        });
+      }
+    }
 
     var airePanneau = arrondi3(dimFab.panneau_mur_l_m * dimFab.panneau_mur_h_m);
     var nbPanneauxMurs = Math.ceil(mursNets / airePanneau);
@@ -293,7 +355,9 @@
       prefixeVersion = 'G-' + Math.round(b * 100) + '-' + Math.round(p * 100);
     }
     var version = prefixeVersion + '-' + cols + 'x' + rows + '-N' + niveaux +
-      '-EF' + Math.round(ep.facade * 100) + '-EC' + Math.round(ep.cloison * 100);
+      '-EF' + Math.round(ep.facade * 100) + '-EC' + Math.round(ep.cloison * 100) +
+      (extension ? '-EXT' + Math.round(extension.surface_demandee_m2) : '');
+    if (extension) { extension.provenance = 'geometrie#' + version; }
 
     var geometrie = {
       version: version,
@@ -335,8 +399,8 @@
           murs_nets: mursNets,
           cloisons: cloisonsParoi,
           cloisons_emprise_au_sol_m2: cloisonsEmprise,
-          planchers: arrondi3(aireNiveau * niveaux),
-          toiture: aireNiveau,
+          planchers: arrondi3(aireNiveau * niveaux + (extension ? extension.emprise_m2 : 0)),
+          toiture: arrondi3(aireNiveau + (extension ? extension.emprise_m2 : 0)),
           provenance: 'geometrie#' + version
         },
         reglementaire: {
@@ -352,6 +416,7 @@
         }
       },
       espaces: null,
+      extension: extension,
       provenance: {
         trame: 'TRAME v' + t.version + ' (D-004 ' + t.statut_decision + ')',
         epaisseurs: 'catalogue_demo.json (statut A_VERIFIER)',
@@ -434,6 +499,19 @@
       if (resteSimple > 0) {
         allouer('libre', 'Espace libre / évolutif', 0, resteSimple);
       }
+    }
+
+    if (geometrie.extension) {
+      /* V05-015 : l'annexe basse est un espace à part entière (niveau 0,
+         hors grille de cellules) ; elle ajoute une porte de liaison comptée
+         dans les portes intérieures (composant non-séjour non-entrée). */
+      espaces.push({
+        type: 'extension',
+        libelle_fr: 'Extension (annexe basse)',
+        niveau: 0,
+        cellules: [],
+        aire_m2: geometrie.extension.emprise_m2
+      });
     }
 
     var chambresEspaces = espaces.filter(function (es) { return es.type === 'chambre'; });

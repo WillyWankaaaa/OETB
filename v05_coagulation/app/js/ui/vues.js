@@ -206,7 +206,7 @@
         es.libelle_fr,
         es.niveau === 0 ? 'RDC' : 'Niveau ' + es.niveau,
         el('td', 'nombre', es.cellules.length),
-        el('td', 'nombre', fmt(es.cellules.length * g.aire_cellule_m2, 'm²'))
+        el('td', 'nombre', fmt(es.aire_m2 !== undefined ? es.aire_m2 : es.cellules.length * g.aire_cellule_m2, 'm²'))
       ];
     });
     cEsp.appendChild(table(['Espace', 'Niveau', 'Cellules', 'Aire brute'], lignes));

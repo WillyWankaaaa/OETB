@@ -2,7 +2,7 @@
   'use strict';
   var OETB = global.OETB = global.OETB || {};
 
-  var VERSION_MOTEUR = '0.5.7-alpha';
+  var VERSION_MOTEUR = '0.5.8-alpha';
 
   function construire(entrees, donnees) {
     var d = donnees || (global.OETB && global.OETB.DONNEES) || {};
@@ -21,7 +21,9 @@
       dimensions_fabriquees_demo: catalogue && catalogue.dimensions_fabriquees_demo,
       grille: (entrees && entrees.grille) || null,
       travees_mixtes: (entrees && entrees.travees_mixtes) || null,
-      profondeurs_mixtes: (entrees && entrees.profondeurs_mixtes) || null
+      profondeurs_mixtes: (entrees && entrees.profondeurs_mixtes) || null,
+      extension_surface_m2: (entrees && entrees.extension_surface_m2) || null,
+      extension_profondeur_m: (entrees && entrees.extension_profondeur_m) || null
     });
 
     var programme = {
