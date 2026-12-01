@@ -443,11 +443,11 @@
   }
 
   /* ───────── Vue Variantes (vague D — familles de plans) ───────── */
-  function vueVariantes(donnees) {
+  function vueVariantes(donnees, dessinerPlan) {
     var frag = document.createDocumentFragment();
 
     var cIntro = carte('Familles de plans — comparaison sans score (D-003)');
-    cIntro.appendChild(el('p', 'note', 'Cinq familles de plans distinctes pour le même programme FAMILLE 95, toutes contraintes à la trame D-004 : variation de travée (B10/B12/B14), de nombre de niveaux et de répartition de la grille. Chaque variante passe par le modèle commun complet (géométrie, métrés, règles, économie DEMO). Comparaison multi-axes : aucun score, aucune hiérarchie automatique — le choix reste humain (N-009, EX-17).'));
+    cIntro.appendChild(el('p', 'note', 'Sept familles de plans distinctes pour le même programme FAMILLE 95, toutes contraintes à la trame D-004 : variation de travée (B10/B12/B14), de nombre de niveaux, de répartition de la grille (v0.5.5), de travées mixtes par façade (V05-014) et d\'extension en annexe basse (V05-015, DEMO — étude dédiée requise, aucun droit à construire garanti, MASTER §13/§15). Chaque variante passe par le modèle commun complet (géométrie, métrés, règles, économie DEMO). Comparaison multi-axes : aucun score, aucune hiérarchie automatique — le choix reste humain (N-009, EX-17).'));
     frag.appendChild(cIntro);
 
     var variantes = OETB.Variantes.generer(donnees);
@@ -474,6 +474,31 @@
     cTableau.appendChild(table(['Famille', 'Géométrie', 'Utile', 'Emprise', 'Coût direct DEMO', 'Chambres', 'Montage', 'Surface programme', 'Verdict'], lignes));
     cTableau.appendChild(el('p', 'note', 'Aucune variante n\'est « constructible » : le verdict reste EXPLORATION tant que les blocages durs (sécurité incendie, réglementaire) ne sont pas traités par des procédures externes documentées (EX-11, D-013). Le coût est DEMO (J-003).'));
     frag.appendChild(cTableau);
+
+    var cPlans = carte('Plans côte à côte — niveau 0 (v0.5.9, vague H)');
+    cPlans.appendChild(el('p', 'note', 'Le plan de niveau 0 de chaque variante, dessiné par le même moteur que la vue Géométrie. Même échelle d\'affichage, pas de hiérarchie : aucun plan n\'est mis en avant (D-003). Une variante refusée par le noyau reste signalée honnêtement, sans plan.'));
+    var rangee = el('div', 'plans-cote-a-cote');
+    var nbPlansDessines = 0;
+    variantes.forEach(function (v) {
+      var bloc = el('div', 'plan-mini-bloc');
+      bloc.appendChild(el('strong', null, v.libelle_fr));
+      if (!v.ok) {
+        bloc.appendChild(el('p', 'note', 'Plan indisponible : entrée refusée par le noyau — ' + v.erreur));
+      } else {
+        var canvas = el('canvas', 'plan plan-mini');
+        canvas.width = 360;
+        canvas.height = 220;
+        bloc.appendChild(canvas);
+        bloc.appendChild(el('p', 'note', 'Géométrie ' + v.resume.geometrie_version + ' — utile ' + fmt(v.resume.utile_m2) + ' m², coût DEMO ' + fmt(v.resume.cout_direct_demo, 'EUR') + ' (aucun score).'));
+        if (typeof dessinerPlan === 'function') {
+          dessinerPlan(canvas, v.modele.geometrie, 0);
+          nbPlansDessines += 1;
+        }
+      }
+      rangee.appendChild(bloc);
+    });
+    cPlans.appendChild(rangee);
+    frag.appendChild(cPlans);
 
     var cDetails = carte('Descriptions des familles');
     variantes.forEach(function (v) {

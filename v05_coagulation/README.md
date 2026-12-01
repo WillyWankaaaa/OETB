@@ -6,7 +6,7 @@ Première application web fonctionnelle du projet : un noyau géométrique déte
 
 - **Double-clic** sur `app/index.html` (aucun serveur requis).
 - Ou avec un serveur local : `python3 -m http.server` depuis ce dossier, puis ouvrir `http://localhost:8000/app/`.
-- Tests en ligne de commande : `node tests/lanceur.mjs` (108 cas attendus, tous réussis, y compris l'intégrité SHA-256 des archives restaurées, les métrés de la vague A, les coûts vivants de la vague B, la lecture du verdict de la vague C, les familles de plans de la vague D, l'import contrôlé de packs de règles de la vague E, les travées mixtes de la vague F et le volume d'extension de la vague G). Exécution automatique à chaque push/pull request via `.github/workflows/tests.yml`.
+- Tests en ligne de commande : `node tests/lanceur.mjs` (108 cas attendus, tous réussis, y compris l'intégrité SHA-256 des archives restaurées, les métrés de la vague A, les coûts vivants de la vague B, la lecture du verdict de la vague C, les familles de plans de la vague D, l'import contrôlé de packs de règles de la vague E, les travées mixtes de la vague F, le volume d'extension de la vague G et les plans côte à côte de la vague H). Exécution automatique à chaque push/pull request via `.github/workflows/tests.yml`.
 - Tests dans le navigateur : ouvrir `tests/index.html`.
 
 ## Les six vues

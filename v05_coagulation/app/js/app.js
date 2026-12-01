@@ -71,7 +71,7 @@
       composants: function () { return OETB.Vues.vueComposants(etat.modele); },
       regles: function () { return OETB.Vues.vueRegles(etat.modele, etat.modeAvance); },
       economie: function () { return OETB.Vues.vueEconomie(etat.modele); },
-      variantes: function () { return OETB.Vues.vueVariantes(donneesEffectives()); },
+      variantes: function () { return OETB.Vues.vueVariantes(donneesEffectives(), dessinerPlan); },
       etat: function () { return OETB.Vues.vueEtat(etat.modele); }
     };
     contenu.appendChild(renderers[etat.vue]());

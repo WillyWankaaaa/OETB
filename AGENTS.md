@@ -21,6 +21,12 @@ Règles additionnelles pour toute IA reprenant le travail :
 - La CI GitHub Actions (`.github/workflows/tests.yml`) exécute les 57 tests à chaque push/pull request.
 - Pour toute reprise de fonction : consulter la matrice de coagulation (même doc, §3–4) avant d'écrire du code ; réintégrer par le modèle de données commun, avec statuts et tests.
 
+## Mise à jour v0.5.9 — vague H : plans côte à côte dans la vue Variantes
+
+- **Plans côte à côte (UI uniquement, aucun changement de noyau ni de données)** : la vue Variantes affiche sous le tableau de comparaison une rangée de mini-canvas (360×220), un par variante calculée, dessinés par le MÊME moteur que la vue Géométrie (`vueVariantes(donnees, dessinerPlan)` ; `app.js` passe `dessinerPlan` en second argument).
+- **Toujours sans score ni hiérarchie (D-003, N-009, EX-17)** : ordre des familles inchangé, aucune mise en avant, la légende de chaque plan rappelle « aucun score » ; une variante refusée par le noyau est signalée honnêtement à la place de son plan.
+- CSS : `.plans-cote-a-cote` / `.plan-mini-bloc` / `canvas.plan-mini`. Vérifié par le harnais de fumée (7 mini-canvas dessinés). Tests noyau inchangés : **108 cas** (la vue ne touche pas au DOM testé par les tests noyau).
+
 ## Mise à jour v0.5.8 — vague G : volume d'extension (annexe basse)
 
 - **Extension (annexe basse optionnelle, V05-015, PROVISOIRE)** : `Geometrie.deriver(entrees, trame, { extension_surface_m2: <n>, extension_profondeur_m: <p> })` — annexe d'UN niveau rattachée à la façade est (opposée à l'entrée), profondeur cadrée [2,4 ; 6,0] m et multiple du pas P, longueur = surface / profondeur. Surfaces, métrés, ouvertures et coûts dérivés honnêtement : murs exposés (2×L + P) × hauteur (mur partagé non compté), fenêtres d'annexe au pas (2 par long pan), espace « Extension (annexe basse) » sans cellules → +1 porte de liaison, **toiture = dernier niveau + annexe** (elle ne couvre qu'un niveau), version suffixée `-EXT<surface>`.

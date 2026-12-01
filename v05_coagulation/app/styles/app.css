@@ -216,6 +216,27 @@ canvas.plan {
   height: auto;
   display: block;
 }
+.plans-cote-a-cote {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+.plan-mini-bloc {
+  flex: 0 0 320px;
+  max-width: 100%;
+}
+.plan-mini-bloc strong {
+  display: block;
+  margin-bottom: 6px;
+}
+canvas.plan-mini {
+  border: 1px solid var(--bord);
+  border-radius: var(--radius);
+  background: #fffdf7;
+  width: 100%;
+  height: auto;
+  display: block;
+}
 
 /* ══════════════════ VERDICT ══════════════════ */
 .verdict {
